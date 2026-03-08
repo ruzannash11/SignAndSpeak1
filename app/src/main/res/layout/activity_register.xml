@@ -2,7 +2,7 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/primary_red"
+    android:background="#FF7070"
     android:fillViewport="true">
 
     <LinearLayout
@@ -18,7 +18,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/sign_up_title"
+            android:text="Sign Up"
             android:textColor="#000000"
             android:textSize="48sp"
             android:textStyle="bold" />
@@ -28,18 +28,8 @@
             android:id="@+id/tvSignIn"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/already_registered"
+            android:text="Already have an account?"
             android:layout_marginTop="8dp" />
-
-        <!-- Image -->
-        <ImageView
-            android:layout_width="match_parent"
-            android:layout_height="200dp"
-            android:adjustViewBounds="true"
-            android:scaleType="fitCenter"
-            android:contentDescription="@string/main_image_desc"
-            android:src="@drawable/register_image"
-            android:layout_marginTop="10dp" />
 
         <!-- Name -->
         <EditText
@@ -48,14 +38,14 @@
             android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/name_hint"
+            android:hint="Full Name"
             android:inputType="textPersonName"
             android:autofillHints="name"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:drawableStart="@drawable/outline_account_circle_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070" />
+            android:textColorHint="#B71C1C" />
 
         <!-- Email -->
         <EditText
@@ -64,14 +54,14 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/email_hint"
+            android:hint="Email"
             android:inputType="textEmailAddress"
             android:autofillHints="emailAddress"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:drawableStart="@drawable/outline_alternate_email_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070" />
+            android:textColorHint="#B71C1C" />
 
         <!-- Password -->
         <EditText
@@ -80,14 +70,14 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/password_hint"
+            android:hint="Password"
             android:inputType="textPassword"
             android:autofillHints="password"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:drawableStart="@drawable/outline_badge_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070" />
+            android:textColorHint="#B71C1C" />
 
         <!-- Date of Birth -->
         <EditText
@@ -96,35 +86,26 @@
             android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/dob_hint"
-            android:inputType="none"
+            android:hint="DD/MM/YYYY"
+            android:inputType="date"
             android:autofillHints="birthDate"
-            android:focusable="false"
-            android:clickable="true"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:drawableStart="@drawable/outline_calendar_month_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070" />
+            android:textColorHint="#B71C1C" />
 
         <!-- Register Button -->
-        <FrameLayout
+        <Button
             android:id="@+id/btnRegister"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
             android:background="@drawable/button_bg_red"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="@string/register_button_desc">
-
-            <ImageView
-                android:layout_width="30dp"
-                android:layout_height="30dp"
-                android:layout_gravity="center"
-                android:src="@drawable/outline_arrow_forward_24"
-                android:contentDescription="@string/register_button_desc" />
-        </FrameLayout>
+            android:text="Register"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:textStyle="bold" />
 
     </LinearLayout>
 

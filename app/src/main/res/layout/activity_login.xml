@@ -18,89 +18,74 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/login_title"
+            android:text="Login"
             android:textColor="#000000"
-            android:textSize="48sp"
+            android:textSize="40sp"
             android:textStyle="bold"
-            android:layout_gravity="center_horizontal"/>
+            android:layout_marginBottom="24dp"/>
 
         <!-- Email -->
         <EditText
             android:id="@+id/etEmail"
-            android:layout_width="match_parent"
+            android:layout_width="300dp"
             android:layout_height="56dp"
-            android:maxWidth="400dp"
-            android:layout_gravity="center_horizontal"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="8dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/email_hint"
+            android:hint="Email"
             android:inputType="textEmailAddress"
             android:autofillHints="emailAddress"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
             android:drawableStart="@drawable/outline_alternate_email_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070"/>
+            android:textColorHint="#B0000000"/>
 
         <!-- Password -->
         <EditText
             android:id="@+id/etPassword"
-            android:layout_width="match_parent"
+            android:layout_width="300dp"
             android:layout_height="56dp"
-            android:maxWidth="400dp"
-            android:layout_gravity="center_horizontal"
             android:layout_marginTop="12dp"
             android:background="@drawable/input_field_bg"
-            android:hint="@string/password_hint"
+            android:hint="Password"
             android:inputType="textPassword"
             android:autofillHints="password"
             android:paddingStart="15dp"
             android:paddingEnd="15dp"
             android:drawableStart="@drawable/outline_badge_24"
             android:drawablePadding="10dp"
-            android:textColorHint="#FF7070"/>
+            android:textColorHint="#B0000000"/>
 
         <!-- Login Button -->
-        <FrameLayout
+        <Button
             android:id="@+id/btnLogin"
-            android:layout_width="match_parent"
+            android:layout_width="300dp"
             android:layout_height="56dp"
-            android:minHeight="48dp"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
+            android:text="Login"
             android:background="@drawable/button_bg_red"
-            android:clickable="true"
-            android:focusable="true"
-            android:contentDescription="@string/login_button_desc"
-            android:padding="8dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:text="@string/login_button"
-                android:textColor="#FFFFFF"
-                android:textStyle="bold"
-                android:textSize="18sp"
-                android:gravity="center"/>
-        </FrameLayout>
+            android:textColor="#FFFFFF"
+            android:textStyle="bold"
+            android:textSize="18sp"/>
 
         <!-- Forgot Password -->
         <TextView
-            android:id="@+id/tvForgotPassword"
+            android:id="@+id/forgotPasswordText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/forgot_password"
+            android:text="Forgot Password?"
             android:textColor="@android:color/holo_blue_dark"
-            android:layout_marginTop="16dp"
-            android:layout_gravity="center_horizontal"/>
+            android:layout_marginTop="12dp"/>
 
         <!-- Sign Up -->
         <TextView
             android:id="@+id/tvSignUp"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="@string/create_account_button"
-            android:textColor="@android:color/holo_blue_dark"
-            android:layout_marginTop="8dp"
-            android:layout_gravity="center_horizontal"/>
+            android:text="Create Account"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:layout_marginTop="8dp"/>
+
     </LinearLayout>
 </ScrollView>
