@@ -1,35 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- App Name -->
-    <string name="app_name">Меню1</string>
+    <string name="app_name">ASL Перевод</string>
+    <string name="back">Назад</string>
+    <string name="pause">Пауза</string>
+    <string name="resume">Продолжить</string>
+    <string name="switch_camera">Сменить</string>
+    <string name="question_mark">?</string>
+    <string name="waiting_for_hand">Ожидание руки...</string>
+    <string name="asl_instruction">Покажите букву ASL камере</string>
 
-    <!-- Main Screen -->
-    <string name="main_image_desc">Иллюстрация жестового языка</string>
-    <string name="welcome_text">Добро пожаловать в приложение</string>
-    <string name="login_button">Войти</string>
-    <string name="create_account_button">Создать аккаунт</string>
-
-    <!-- Login Screen -->
-    <string name="login_title">Вход</string>
-    <string name="login_button_desc">Кнопка входа</string>
-    <string name="email_hint">Эл. почта</string>
-    <string name="password_hint">Пароль</string>
-    <string name="forgot_password">Забыли пароль?</string>
-
-    <!-- Register Screen -->
-    <string name="sign_up_title">Регистрация</string>
-    <string name="already_registered">Уже зарегистрированы? Войти</string>
-    <string name="name_hint">Имя</string>
-    <string name="dob_hint">Дата рождения</string>
-    <string name="register_button_desc">Кнопка регистрации</string>
-    <string name="register_button">Зарегистрироваться</string>
-
-    <string name="settings">Настройки</string>
-    <string name="feature1">Из жестового языка в голос и текст</string>
-    <string name="feature2">Из голоса и текста в жестовый язык</string>
-    <string name="feature3">Изучать ASL</string>
-
-    <string name="dark_mode">Темный режим</string>
-    <string name="language">Язык</string>
-    <string name="logout">Выход из системы</string>
+    <string-array name="languages">
+        <item>English</item>
+        <item>Русский</item>
+    </string-array>
 </resources>

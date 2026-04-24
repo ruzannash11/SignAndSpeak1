@@ -11,43 +11,30 @@
         android:orientation="vertical"
         android:gravity="center_horizontal"
         android:padding="24dp"
-        android:layout_marginTop="50dp"
+        android:layout_marginTop="30dp"
         android:background="@drawable/top_rounded_card">
 
-        <!-- Title -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Sign Up"
             android:textColor="#000000"
-            android:textSize="48sp"
-            android:textStyle="bold" />
+            android:textSize="40sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="16dp"/>
 
-        <!-- Already registered -->
-        <TextView
-            android:id="@+id/tvSignIn"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Already have an account?"
-            android:layout_marginTop="8dp" />
-
-        <!-- Name -->
         <EditText
             android:id="@+id/etName"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="12dp"
             android:background="@drawable/input_field_bg"
             android:hint="Full Name"
             android:inputType="textPersonName"
-            android:autofillHints="name"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:drawableStart="@drawable/outline_account_circle_24"
-            android:drawablePadding="10dp"
-            android:textColorHint="#B71C1C" />
+            android:textColorHint="#B71C1C"/>
 
-        <!-- Email -->
         <EditText
             android:id="@+id/etEmail"
             android:layout_width="match_parent"
@@ -56,14 +43,10 @@
             android:background="@drawable/input_field_bg"
             android:hint="Email"
             android:inputType="textEmailAddress"
-            android:autofillHints="emailAddress"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:drawableStart="@drawable/outline_alternate_email_24"
-            android:drawablePadding="10dp"
-            android:textColorHint="#B71C1C" />
+            android:textColorHint="#B71C1C"/>
 
-        <!-- Password -->
         <EditText
             android:id="@+id/etPassword"
             android:layout_width="match_parent"
@@ -72,14 +55,10 @@
             android:background="@drawable/input_field_bg"
             android:hint="Password"
             android:inputType="textPassword"
-            android:autofillHints="password"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:drawableStart="@drawable/outline_badge_24"
-            android:drawablePadding="10dp"
-            android:textColorHint="#B71C1C" />
+            android:textColorHint="#B71C1C"/>
 
-        <!-- Date of Birth -->
         <EditText
             android:id="@+id/etDOB"
             android:layout_width="match_parent"
@@ -88,24 +67,20 @@
             android:background="@drawable/input_field_bg"
             android:hint="DD/MM/YYYY"
             android:inputType="date"
-            android:autofillHints="birthDate"
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
-            android:drawableStart="@drawable/outline_calendar_month_24"
-            android:drawablePadding="10dp"
-            android:textColorHint="#B71C1C" />
+            android:textColorHint="#B71C1C"/>
 
-        <!-- Register Button -->
         <Button
             android:id="@+id/btnRegister"
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:layout_marginTop="24dp"
-            android:background="@drawable/button_bg_red"
+            android:backgroundTint="#FF7070"
             android:text="Register"
             android:textColor="#FFFFFF"
             android:textSize="18sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"/>
 
     </LinearLayout>
 
