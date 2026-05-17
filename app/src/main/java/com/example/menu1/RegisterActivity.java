@@ -8,6 +8,7 @@ import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
@@ -16,6 +17,7 @@ public class RegisterActivity extends AppCompatActivity {
 
     private EditText etName, etEmail, etPassword, etDOB;
     private Button btnRegister;
+    private TextView tvAlreadyHaveAccount;
     private FirebaseAuth mAuth;
     private SharedPreferences sharedPreferences;
 
@@ -32,20 +34,23 @@ public class RegisterActivity extends AppCompatActivity {
         etPassword = findViewById(R.id.etPassword);
         etDOB = findViewById(R.id.etDOB);
         btnRegister = findViewById(R.id.btnRegister);
+        tvAlreadyHaveAccount = findViewById(R.id.tvAlreadyHaveAccount);
 
         setupDOBFormat();
+
         btnRegister.setOnClickListener(v -> registerUser());
+        tvAlreadyHaveAccount.setOnClickListener(v -> {
+            startActivity(new Intent(this, LoginActivity.class));
+            finish();
+        });
     }
 
     private void setupDOBFormat() {
         etDOB.addTextChangedListener(new TextWatcher() {
             boolean formatting;
 
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
 
             @Override
             public void afterTextChanged(Editable s) {
@@ -58,7 +63,9 @@ public class RegisterActivity extends AppCompatActivity {
                 StringBuilder formatted = new StringBuilder();
                 for (int i = 0; i < input.length(); i++) {
                     formatted.append(input.charAt(i));
-                    if ((i == 1 || i == 3) && i != input.length() - 1) formatted.append("/");
+                    if ((i == 1 || i == 3) && i != input.length() - 1) {
+                        formatted.append("/");
+                    }
                 }
 
                 etDOB.setText(formatted.toString());
@@ -74,12 +81,13 @@ public class RegisterActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
         String dob = etDOB.getText().toString().trim();
 
-        if (TextUtils.isEmpty(name) || TextUtils.isEmpty(email) || TextUtils.isEmpty(password) || TextUtils.isEmpty(dob)) {
+        if (TextUtils.isEmpty(name) || TextUtils.isEmpty(email)
+                || TextUtils.isEmpty(password) || TextUtils.isEmpty(dob)) {
             Toast.makeText(this, "All fields required", Toast.LENGTH_SHORT).show();
             return;
         }
         if (password.length() < 6) {
-            Toast.makeText(this, "Password must be 6+ characters", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show();
             return;
         }
         if (dob.length() != 10) {
@@ -88,12 +96,12 @@ public class RegisterActivity extends AppCompatActivity {
         }
 
         btnRegister.setEnabled(false);
-        btnRegister.setText("Creating...");
+        btnRegister.setText("Creating account...");
 
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     btnRegister.setEnabled(true);
-                    btnRegister.setText("Register");
+                    btnRegister.setText("Create Account");
 
                     if (task.isSuccessful()) {
                         sharedPreferences.edit()
@@ -103,10 +111,14 @@ public class RegisterActivity extends AppCompatActivity {
                                 .apply();
 
                         Toast.makeText(this, "Registration successful!", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(RegisterActivity.this, DashboardActivity.class));
+                        Intent intent = new Intent(this, DashboardActivity.class);
+                        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                        startActivity(intent);
                         finish();
                     } else {
-                        Toast.makeText(this, "Registration failed", Toast.LENGTH_SHORT).show();
+                        String msg = task.getException() != null
+                                ? task.getException().getMessage() : "Registration failed";
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                     }
                 });
     }

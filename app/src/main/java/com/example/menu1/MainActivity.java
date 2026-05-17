@@ -4,14 +4,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.Button;
-import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 public class MainActivity extends AppCompatActivity {
 
-    private Button btnLogin, btnRegister;
     private FirebaseAuth mAuth;
     private SharedPreferences sharedPreferences;
 
@@ -23,23 +21,26 @@ public class MainActivity extends AppCompatActivity {
         mAuth = FirebaseAuth.getInstance();
         sharedPreferences = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
 
-        checkAutoLogin();
+        // Auto-login if session is still active
+        FirebaseUser currentUser = mAuth.getCurrentUser();
+        if (currentUser != null && sharedPreferences.getBoolean("remember", false)) {
+            goToDashboard();
+            return;
+        }
 
-        btnLogin = findViewById(R.id.btnGoToLogin);
-        btnRegister = findViewById(R.id.btnGoToRegister);
+        Button btnLogin = findViewById(R.id.btnGoToLogin);
+        Button btnRegister = findViewById(R.id.btnGoToRegister);
 
-        btnLogin.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, LoginActivity.class)));
-        btnRegister.setOnClickListener(v -> startActivity(new Intent(MainActivity.this, RegisterActivity.class)));
+        btnLogin.setOnClickListener(v ->
+                startActivity(new Intent(this, LoginActivity.class)));
+        btnRegister.setOnClickListener(v ->
+                startActivity(new Intent(this, RegisterActivity.class)));
     }
 
-    private void checkAutoLogin() {
-        FirebaseUser currentUser = mAuth.getCurrentUser();
-        boolean remember = sharedPreferences.getBoolean("remember", false);
-
-        if (currentUser != null && remember) {
-            Toast.makeText(this, "Welcome back!", Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(MainActivity.this, DashboardActivity.class));
-            finish();
-        }
+    private void goToDashboard() {
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
     }
 }

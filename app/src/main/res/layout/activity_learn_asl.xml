@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F5F0FF">
+
+    <!-- ── Header ── -->
+    <RelativeLayout
+        android:layout_width="match_parent"
+        android:layout_height="64dp"
+        android:background="@drawable/bg_gradient_purple"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
+
+        <Button
+            android:id="@+id/btnBack"
+            android:layout_width="wrap_content"
+            android:layout_height="44dp"
+            android:text="← Back"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:textColor="#E8D8FF"
+            android:background="@android:color/transparent"
+            android:layout_centerVertical="true"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:stateListAnimator="@null" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Learn ASL"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:textColor="#FFFFFF"
+            android:layout_centerInParent="true" />
+
+    </RelativeLayout>
+
+    <!-- ── Character preview ── -->
+    <androidx.cardview.widget.CardView
+        android:layout_width="match_parent"
+        android:layout_height="240dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="14dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginBottom="0dp"
+        app:cardCornerRadius="24dp"
+        app:cardElevation="10dp"
+        app:cardBackgroundColor="#111827">
+
+        <com.example.menu1.ASLCharacterView
+            android:id="@+id/learnCharacterView"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" />
+
+    </androidx.cardview.widget.CardView>
+
+    <!-- ── Sign description ── -->
+    <TextView
+        android:id="@+id/tvSignDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Tap any letter or word to see the sign"
+        android:textSize="13sp"
+        android:textColor="#7B52AB"
+        android:textStyle="italic"
+        android:gravity="center"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="6dp" />
+
+    <!-- ── Scrollable sign grid ── -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Alphabet label -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ALPHABET"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#7B52AB"
+                android:letterSpacing="0.12"
+                android:paddingStart="4dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="8dp" />
+
+            <GridLayout
+                android:id="@+id/gridAlphabet"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="5"
+                android:rowCount="6"
+                android:layout_marginBottom="8dp" />
+
+            <!-- Common signs label -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="COMMON SIGNS"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:textColor="#7B52AB"
+                android:letterSpacing="0.12"
+                android:paddingStart="4dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp" />
+
+            <GridLayout
+                android:id="@+id/gridWords"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:columnCount="3"
+                android:layout_marginBottom="8dp" />
+
+        </LinearLayout>
+
+    </ScrollView>
+
+</LinearLayout>

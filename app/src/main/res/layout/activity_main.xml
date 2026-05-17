@@ -1,38 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
+    android:background="@drawable/bg_gradient_purple"
     android:gravity="center"
-    android:padding="24dp"
-    android:background="#FF7070">
+    android:paddingStart="40dp"
+    android:paddingEnd="40dp">
+
+    <!-- Logo + branding -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="🤟"
+        android:textSize="96sp"
+        android:layout_marginBottom="8dp" />
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="ASL Translator"
-        android:textSize="32sp"
-        android:textColor="#FFFFFF"
+        android:textSize="36sp"
         android:textStyle="bold"
-        android:layout_marginBottom="48dp" />
+        android:textColor="#FFFFFF"
+        android:letterSpacing="0.02"
+        android:layout_marginBottom="10dp" />
 
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Communicate in American Sign Language"
+        android:textSize="14sp"
+        android:textColor="#CCDDAAFF"
+        android:gravity="center"
+        android:layout_marginBottom="72dp" />
+
+    <!-- Login button (white fill) -->
     <Button
         android:id="@+id/btnGoToLogin"
-        android:layout_width="200dp"
-        android:layout_height="50dp"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
         android:text="Login"
-        android:textSize="16sp"
-        android:textColor="#FFFFFF"
-        android:backgroundTint="#4CAF50"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:textColor="#6B3FA0"
+        android:background="@drawable/btn_white_rounded"
+        android:stateListAnimator="@null"
         android:layout_marginBottom="16dp" />
 
+    <!-- Sign up button (outline) -->
     <Button
         android:id="@+id/btnGoToRegister"
-        android:layout_width="200dp"
-        android:layout_height="50dp"
-        android:text="Sign Up"
-        android:textSize="16sp"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:text="Create Account"
+        android:textSize="17sp"
+        android:textStyle="bold"
         android:textColor="#FFFFFF"
-        android:backgroundTint="#2196F3" />
+        android:background="@drawable/btn_outline_white"
+        android:stateListAnimator="@null" />
+
+    <!-- Footer tagline -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Real-time AI-powered hand detection"
+        android:textSize="11sp"
+        android:textColor="#88AAFFDD"
+        android:gravity="center"
+        android:layout_marginTop="56dp" />
 
 </LinearLayout>

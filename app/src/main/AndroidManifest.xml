@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature
         android:name="android.hardware.camera"
@@ -31,17 +32,13 @@
             </intent-filter>
         </activity>
 
-        <activity android:name=".LoginActivity" android:screenOrientation="portrait" />
-        <activity android:name=".RegisterActivity" android:screenOrientation="portrait" />
-        <activity android:name=".DashboardActivity" android:screenOrientation="portrait" />
-        <activity android:name=".ASLCameraActivity" android:screenOrientation="portrait" />
-        <activity android:name=".ForgotPasswordActivity" android:screenOrientation="portrait" />
-        <activity android:name=".TranslationActivity" android:screenOrientation="portrait" />
-        <activity android:name=".SettingsActivity" android:screenOrientation="portrait" />
-        <activity android:name=".BaseActivity" android:exported="false" />
-        <activity android:name=".TextToASLActivity" android:screenOrientation="portrait" />
-
-
+        <activity android:name=".LoginActivity"        android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".RegisterActivity"      android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".DashboardActivity"     android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ASLCameraActivity"     android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".ForgotPasswordActivity" android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".TextToASLActivity"     android:exported="false" android:screenOrientation="portrait" />
+        <activity android:name=".LearnASLActivity"      android:exported="false" android:screenOrientation="portrait" />
 
     </application>
 

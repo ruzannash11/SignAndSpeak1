@@ -6,31 +6,29 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
+import androidx.cardview.widget.CardView;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
 public class DashboardActivity extends AppCompatActivity {
 
-    private Button btnOpenCamera;
-    private Button btnTextToASL;  // ADD THIS
+    private CardView btnOpenCamera, btnTextToASL, btnLearnASL;
     private ImageButton btnOpenSettings;
     private DrawerLayout drawerLayout;
     private View settingsPanel;
-    private Button btnLogout;
+    private View btnLogout;
     private SwitchCompat switchDarkMode;
     private Spinner spinnerLanguage;
     private TextView tvWelcome, tvUserEmail;
     private FirebaseAuth mAuth;
-    private SharedPreferences loginPrefs;
-    private SharedPreferences settingsPrefs;
+    private SharedPreferences loginPrefs, settingsPrefs;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,94 +36,79 @@ public class DashboardActivity extends AppCompatActivity {
         setContentView(R.layout.activity_dashboard);
 
         mAuth = FirebaseAuth.getInstance();
-        loginPrefs = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
+        loginPrefs    = getSharedPreferences("LoginPrefs", MODE_PRIVATE);
         settingsPrefs = getSharedPreferences("Settings", MODE_PRIVATE);
 
         FirebaseUser user = mAuth.getCurrentUser();
-        if (user == null) {
-            startActivity(new Intent(this, MainActivity.class));
-            finish();
-            return;
-        }
+        if (user == null) { navigateToMain(); return; }
 
-        // Initialize views
-        btnOpenCamera = findViewById(R.id.btnOpenCamera);
-        btnTextToASL = findViewById(R.id.btnTextToASL);  // ADD THIS
+        btnOpenCamera   = findViewById(R.id.btnOpenCamera);
+        btnTextToASL    = findViewById(R.id.btnTextToASL);
+        btnLearnASL     = findViewById(R.id.btnLearnASL);
         btnOpenSettings = findViewById(R.id.btnOpenSettings);
-        drawerLayout = findViewById(R.id.drawerLayout);
-        settingsPanel = findViewById(R.id.settingsPanel);
-        btnLogout = findViewById(R.id.btnLogout);
-        switchDarkMode = findViewById(R.id.switchDarkMode);
+        drawerLayout    = findViewById(R.id.drawerLayout);
+        settingsPanel   = findViewById(R.id.settingsPanel);
+        btnLogout       = findViewById(R.id.btnLogout);
+        switchDarkMode  = findViewById(R.id.switchDarkMode);
         spinnerLanguage = findViewById(R.id.spinnerLanguage);
-        tvWelcome = findViewById(R.id.tvWelcome);
-        tvUserEmail = findViewById(R.id.tvUserEmail);
+        tvWelcome       = findViewById(R.id.tvWelcome);
+        tvUserEmail     = findViewById(R.id.tvUserEmail);
 
-        // Set user info
-        tvUserEmail.setText(user.getEmail());
+        tvUserEmail.setText(user.getEmail() != null ? user.getEmail() : "");
         String name = user.getDisplayName();
-        if (name != null && !name.isEmpty()) {
-            tvWelcome.setText("Welcome, " + name + "!");
-        } else {
-            tvWelcome.setText("Welcome!");
-        }
+        tvWelcome.setText((name != null && !name.isEmpty())
+                ? "Welcome, " + name + "!" : "Welcome!");
 
-        // Button click listeners
-        btnOpenCamera.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, ASLCameraActivity.class);
-            startActivity(intent);
-        });
+        btnOpenCamera.setOnClickListener(v ->
+                startActivity(new Intent(this, ASLCameraActivity.class)));
+        btnTextToASL.setOnClickListener(v ->
+                startActivity(new Intent(this, TextToASLActivity.class)));
+        btnLearnASL.setOnClickListener(v ->
+                startActivity(new Intent(this, LearnASLActivity.class)));
 
-        // ADD THIS
-        btnTextToASL.setOnClickListener(v -> {
-            Intent intent = new Intent(DashboardActivity.this, TextToASLActivity.class);
-            startActivity(intent);
-        });
-
-        btnOpenSettings.setOnClickListener(v -> {
-            drawerLayout.openDrawer(settingsPanel);
-        });
+        btnOpenSettings.setOnClickListener(v ->
+                drawerLayout.openDrawer(settingsPanel));
 
         btnLogout.setOnClickListener(v -> {
             loginPrefs.edit().clear().apply();
             mAuth.signOut();
-            Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
-            Intent intent = new Intent(DashboardActivity.this, MainActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            startActivity(intent);
-            finish();
+            Toast.makeText(this, "Signed out", Toast.LENGTH_SHORT).show();
+            navigateToMain();
         });
 
         setupSettings();
     }
 
+    private void navigateToMain() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
+        finish();
+    }
+
     private void setupSettings() {
-        // Dark Mode Switch
         boolean isDarkMode = settingsPrefs.getBoolean("DarkMode", false);
         switchDarkMode.setChecked(isDarkMode);
-        switchDarkMode.setOnCheckedChangeListener((button, isChecked) -> {
+        switchDarkMode.setOnCheckedChangeListener((btn, isChecked) -> {
             settingsPrefs.edit().putBoolean("DarkMode", isChecked).apply();
-            Toast.makeText(this, "Dark mode " + (isChecked ? "on" : "off"), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Dark mode " + (isChecked ? "on" : "off") +
+                    " — restart to apply", Toast.LENGTH_SHORT).show();
         });
 
-        // Language Spinner
-        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(this,
-                R.array.languages, android.R.layout.simple_spinner_item);
+        ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
+                this, R.array.languages, android.R.layout.simple_spinner_item);
         adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
         spinnerLanguage.setAdapter(adapter);
 
-        String savedLanguage = settingsPrefs.getString("Language", "en");
-        int selection = savedLanguage.equals("en") ? 0 : 1;
-        spinnerLanguage.setSelection(selection);
+        String lang = settingsPrefs.getString("Language", "en");
+        spinnerLanguage.setSelection(lang.equals("en") ? 0 : 1);
 
         spinnerLanguage.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                String langCode = position == 0 ? "en" : "ru";
-                settingsPrefs.edit().putString("Language", langCode).apply();
-                Toast.makeText(DashboardActivity.this, "Restart app to apply language", Toast.LENGTH_SHORT).show();
+                settingsPrefs.edit().putString("Language", position == 0 ? "en" : "ru").apply();
             }
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {}
+            @Override public void onNothingSelected(AdapterView<?> parent) {}
         });
     }
 }

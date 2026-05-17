@@ -20,6 +20,8 @@ import android.graphics.Rect;
 import android.graphics.YuvImage;
 import android.os.Bundle;
 import android.Manifest;
+import android.os.SystemClock;
+import android.speech.tts.TextToSpeech;
 import android.util.Log;
 import android.widget.Button;
 import android.widget.TextView;
@@ -35,6 +37,7 @@ import com.google.mediapipe.framework.image.MPImage;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -42,53 +45,62 @@ public class ASLCameraActivity extends AppCompatActivity {
 
     private static final int REQUEST_CAMERA_PERMISSION = 200;
     private static final String TAG = "ASLCameraActivity";
+    private static final long TTS_DEBOUNCE_MS = 2000;
 
     private PreviewView previewView;
     private TextView tvResult;
-    private Button btnToggleCamera;
-    private Button btnSwitchCamera;
-    private Button btnTranslate;
-    private Button btnBack;
+    private Button btnToggleCamera, btnSwitchCamera, btnBack, btnSpeak, btnAutoSpeak;
 
     private HandLandmarker handLandmarker;
     private boolean detectionRunning = true;
+    private boolean autoSpeakEnabled = true;
     private int cameraFacing = CameraSelector.LENS_FACING_FRONT;
-    private String lastDetectedText = "No hands detected";
+    private String lastDetectedText = "";
+    private String lastSpokenText = "";
+    private long lastSpeakTime = 0;
 
     private ExecutorService cameraExecutor;
     private ASLAlphabetClassifier aslClassifier;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_asl_camera);
 
-        // Initialize views
         previewView = findViewById(R.id.previewView);
         tvResult = findViewById(R.id.tvResult);
         btnToggleCamera = findViewById(R.id.btnToggleCamera);
         btnSwitchCamera = findViewById(R.id.btnSwitchCamera);
-        btnTranslate = findViewById(R.id.btnTranslate);
         btnBack = findViewById(R.id.btnBack);
+        btnSpeak = findViewById(R.id.btnSpeak);
+        btnAutoSpeak = findViewById(R.id.btnAutoSpeak);
 
         cameraExecutor = Executors.newSingleThreadExecutor();
         aslClassifier = new ASLAlphabetClassifier();
 
-        // Check camera permission
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = tts.setLanguage(Locale.US);
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+            }
+        });
+
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
                 != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this,
-                    new String[]{Manifest.permission.CAMERA},
-                    REQUEST_CAMERA_PERMISSION);
+                    new String[]{Manifest.permission.CAMERA}, REQUEST_CAMERA_PERMISSION);
         } else {
             setupHandLandmarker();
             startCamera();
         }
 
-        // Button listeners
         btnToggleCamera.setOnClickListener(v -> {
             detectionRunning = !detectionRunning;
             btnToggleCamera.setText(detectionRunning ? "Pause" : "Resume");
+            if (!detectionRunning) tvResult.setText("Detection paused");
         });
 
         btnSwitchCamera.setOnClickListener(v -> {
@@ -98,23 +110,25 @@ public class ASLCameraActivity extends AppCompatActivity {
             startCamera();
         });
 
-        btnTranslate.setOnClickListener(v -> {
-            if (!lastDetectedText.equals("No hands detected")) {
-                new androidx.appcompat.app.AlertDialog.Builder(this)
-                        .setTitle("ASL Translation")
-                        .setMessage(lastDetectedText)
-                        .setPositiveButton("OK", null)
-                        .show();
-            } else {
-                Toast.makeText(this, "No hands detected to translate", Toast.LENGTH_SHORT).show();
-            }
+        btnSpeak.setOnClickListener(v -> speakText(lastDetectedText));
+
+        btnAutoSpeak.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(0xFF4CAF50));
+
+        btnAutoSpeak.setOnClickListener(v -> {
+            autoSpeakEnabled = !autoSpeakEnabled;
+            btnAutoSpeak.setText("Auto-Speak: " + (autoSpeakEnabled ? "ON" : "OFF"));
+            btnAutoSpeak.setBackgroundTintList(
+                android.content.res.ColorStateList.valueOf(
+                    autoSpeakEnabled ? 0xFF4CAF50 : 0xFF888888));
         });
 
         btnBack.setOnClickListener(v -> finish());
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions, @NonNull int[] grantResults) {
+    public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
+                                           @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == REQUEST_CAMERA_PERMISSION) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -143,28 +157,46 @@ public class ASLCameraActivity extends AppCompatActivity {
                             .setMinTrackingConfidence(0.5f)
                             .setResultListener(this::onHandLandmarkerResult)
                             .setErrorListener(error -> runOnUiThread(() ->
-                                    Toast.makeText(this, "Error: " + error.getMessage(), Toast.LENGTH_SHORT).show()
-                            ))
+                                    Log.e(TAG, "HandLandmarker error: " + error.getMessage())))
                             .build();
 
             handLandmarker = HandLandmarker.createFromOptions(this, options);
         } catch (Exception e) {
             Log.e(TAG, "Error initializing HandLandmarker", e);
-            Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Hand detection init failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
     private void onHandLandmarkerResult(HandLandmarkerResult result, MPImage mpImage) {
         runOnUiThread(() -> {
+            if (isFinishing() || isDestroyed()) return;
             if (result != null && result.landmarks() != null && !result.landmarks().isEmpty()) {
                 String detected = aslClassifier.classifyHandLandmarks(result.landmarks());
                 lastDetectedText = detected;
                 tvResult.setText(detected);
+
+                if (autoSpeakEnabled && !detected.equals(lastSpokenText)) {
+                    long now = SystemClock.elapsedRealtime();
+                    if (now - lastSpeakTime >= TTS_DEBOUNCE_MS) {
+                        lastSpokenText = detected;
+                        lastSpeakTime = now;
+                        speakText(detected);
+                    }
+                }
             } else {
-                tvResult.setText("No hands detected");
-                lastDetectedText = "No hands detected";
+                tvResult.setText("No hand detected — show hand to camera");
+                lastDetectedText = "";
             }
         });
+    }
+
+    private void speakText(String text) {
+        if (!ttsReady || text == null || text.trim().isEmpty()) return;
+        // Strip emojis for cleaner speech output
+        String cleanText = text.replaceAll("[^\\p{L}\\p{N}\\s]", "").trim();
+        if (!cleanText.isEmpty()) {
+            tts.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, "asl_result");
+        }
     }
 
     private void startCamera() {
@@ -188,7 +220,8 @@ public class ASLCameraActivity extends AppCompatActivity {
                             Bitmap bitmap = imageProxyToBitmap(image);
                             if (bitmap != null) {
                                 MPImage mpImage = new BitmapImageBuilder(bitmap).build();
-                                handLandmarker.detectAsync(mpImage, image.getImageInfo().getTimestamp());
+                                handLandmarker.detectAsync(mpImage,
+                                        image.getImageInfo().getTimestamp());
                             }
                         } catch (Exception e) {
                             Log.e(TAG, "Error processing image", e);
@@ -223,24 +256,26 @@ public class ASLCameraActivity extends AppCompatActivity {
             int vSize = vBuffer.remaining();
 
             byte[] nv21 = new byte[ySize + uSize + vSize];
-
             yBuffer.get(nv21, 0, ySize);
             vBuffer.get(nv21, ySize, vSize);
             uBuffer.get(nv21, ySize + vSize, uSize);
 
-            YuvImage yuvImage = new YuvImage(nv21, ImageFormat.NV21, image.getWidth(), image.getHeight(), null);
+            YuvImage yuvImage = new YuvImage(nv21, ImageFormat.NV21,
+                    image.getWidth(), image.getHeight(), null);
             ByteArrayOutputStream out = new ByteArrayOutputStream();
-            yuvImage.compressToJpeg(new Rect(0, 0, image.getWidth(), image.getHeight()), 90, out);
+            yuvImage.compressToJpeg(
+                    new Rect(0, 0, image.getWidth(), image.getHeight()), 90, out);
             byte[] imageBytes = out.toByteArray();
 
             Bitmap bitmap = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.length);
 
-            if (bitmap != null && image.getImageInfo().getRotationDegrees() != 0) {
+            int rotation = image.getImageInfo().getRotationDegrees();
+            if (bitmap != null && rotation != 0) {
                 Matrix matrix = new Matrix();
-                matrix.postRotate(image.getImageInfo().getRotationDegrees());
-                bitmap = Bitmap.createBitmap(bitmap, 0, 0, bitmap.getWidth(), bitmap.getHeight(), matrix, true);
+                matrix.postRotate(rotation);
+                bitmap = Bitmap.createBitmap(bitmap, 0, 0,
+                        bitmap.getWidth(), bitmap.getHeight(), matrix, true);
             }
-
             return bitmap;
         } catch (Exception e) {
             Log.e(TAG, "Error converting image", e);
@@ -251,11 +286,11 @@ public class ASLCameraActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if (handLandmarker != null) {
-            handLandmarker.close();
-        }
-        if (cameraExecutor != null) {
-            cameraExecutor.shutdown();
+        if (handLandmarker != null) handLandmarker.close();
+        if (cameraExecutor != null) cameraExecutor.shutdown();
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
         }
     }
 }

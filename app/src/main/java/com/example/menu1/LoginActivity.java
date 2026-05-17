@@ -41,8 +41,8 @@ public class LoginActivity extends AppCompatActivity {
         checkAutoLogin();
 
         btnLogin.setOnClickListener(v -> loginUser());
-        tvSignUp.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, RegisterActivity.class)));
-        forgotPasswordText.setOnClickListener(v -> startActivity(new Intent(LoginActivity.this, ForgotPasswordActivity.class)));
+        tvSignUp.setOnClickListener(v -> startActivity(new Intent(this, RegisterActivity.class)));
+        forgotPasswordText.setOnClickListener(v -> startActivity(new Intent(this, ForgotPasswordActivity.class)));
     }
 
     private void loadSavedCredentials() {
@@ -65,7 +65,7 @@ public class LoginActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
 
         if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-            Toast.makeText(this, "Fill all fields", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, "Please fill all fields", Toast.LENGTH_SHORT).show();
             return;
         }
 
@@ -84,17 +84,23 @@ public class LoginActivity extends AppCompatActivity {
                                     .putString("password", password)
                                     .putBoolean("remember", true)
                                     .apply();
+                        } else {
+                            sharedPreferences.edit().clear().apply();
                         }
                         Toast.makeText(this, "Login successful!", Toast.LENGTH_SHORT).show();
                         navigateToDashboard();
                     } else {
-                        Toast.makeText(this, "Login failed", Toast.LENGTH_SHORT).show();
+                        String msg = task.getException() != null
+                                ? task.getException().getMessage() : "Login failed";
+                        Toast.makeText(this, msg, Toast.LENGTH_LONG).show();
                     }
                 });
     }
 
     private void navigateToDashboard() {
-        startActivity(new Intent(LoginActivity.this, DashboardActivity.class));
+        Intent intent = new Intent(this, DashboardActivity.class);
+        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        startActivity(intent);
         finish();
     }
 }
