@@ -8,7 +8,7 @@
         <item name="colorOnSecondary">#FFFFFF</item>
         <item name="colorSurface">#FFFFFF</item>
         <item name="colorOnSurface">#1A1726</item>
-        <item name="colorBackground">#F5F0FF</item>
+        <item name="android:colorBackground">#F5F0FF</item>
         <item name="colorOnBackground">#1A1726</item>
         <item name="android:statusBarColor">#5B3A8A</item>
         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
