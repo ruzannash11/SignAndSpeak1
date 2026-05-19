@@ -40,180 +40,345 @@
 
     </RelativeLayout>
 
-    <!-- ── Character view ── -->
-    <androidx.cardview.widget.CardView
+    <!-- ── Scrollable content ── -->
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="3"
-        android:layout_margin="12dp"
-        app:cardCornerRadius="24dp"
-        app:cardElevation="10dp"
-        app:cardBackgroundColor="#111827">
+        android:layout_weight="1"
+        android:fillViewport="true">
 
-        <com.example.menu1.ASLCharacterView
-            android:id="@+id/characterView"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
-
-    </androidx.cardview.widget.CardView>
-
-    <!-- ── Current sign display ── -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="10dp">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="NOW SHOWING"
-            android:textSize="9sp"
-            android:textStyle="bold"
-            android:textColor="#6B6080"
-            android:letterSpacing="0.1"
-            android:layout_marginEnd="10dp" />
-
-        <TextView
-            android:id="@+id/tvTranslation"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Enter text or tap 🎤"
-            android:textSize="18sp"
-            android:textStyle="bold"
-            android:textColor="#FF5070"
-            android:gravity="center"
-            android:padding="10dp"
-            android:background="@drawable/camera_panel_bg"
-            android:minHeight="48dp" />
-
-    </LinearLayout>
-
-    <!-- ── Input panel ── -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="#161D2B"
-        android:paddingStart="14dp"
-        android:paddingEnd="14dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="18dp">
-
-        <!-- Text field + mic row -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center_vertical"
-            android:layout_marginBottom="12dp">
+            android:orientation="vertical"
+            android:background="#0D1117">
 
-            <EditText
-                android:id="@+id/etInputText"
-                android:layout_width="0dp"
-                android:layout_height="52dp"
-                android:layout_weight="1"
-                android:background="@drawable/input_field_dark"
-                android:hint="Type a word or letter…"
-                android:textSize="15sp"
-                android:textColor="#FFFFFF"
-                android:textColorHint="#6B6080"
+            <!-- ── Character view ── -->
+            <androidx.cardview.widget.CardView
+                android:layout_width="match_parent"
+                android:layout_height="220dp"
+                android:layout_margin="12dp"
+                app:cardCornerRadius="24dp"
+                app:cardElevation="10dp"
+                app:cardBackgroundColor="#111827">
+
+                <com.example.menu1.ASLCharacterView
+                    android:id="@+id/characterView"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clickable="true"
+                    android:focusable="true" />
+
+            </androidx.cardview.widget.CardView>
+
+            <!-- ── Tap hint ── -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Tap character to step through signs"
+                android:textSize="10sp"
+                android:textColor="#3D5070"
+                android:gravity="center"
+                android:paddingBottom="2dp" />
+
+            <!-- ── Sequence progress ── -->
+            <TextView
+                android:id="@+id/tvProgress"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text=""
+                android:textSize="11sp"
+                android:textColor="#6B52AB"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:letterSpacing="0.08"
+                android:paddingTop="4dp"
+                android:paddingBottom="2dp" />
+
+            <!-- ── Current sign display ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp"
-                android:inputType="text"
-                android:singleLine="true" />
+                android:paddingBottom="10dp">
 
-            <Button
-                android:id="@+id/btnVoiceInput"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:text="🎤"
-                android:textSize="20sp"
-                android:background="@drawable/btn_coral_rounded"
-                android:textColor="#FFFFFF"
-                android:layout_marginStart="10dp"
-                android:padding="0dp"
-                android:stateListAnimator="@null" />
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="NOW SHOWING"
+                    android:textSize="9sp"
+                    android:textStyle="bold"
+                    android:textColor="#6B6080"
+                    android:letterSpacing="0.1"
+                    android:layout_marginEnd="10dp" />
+
+                <TextView
+                    android:id="@+id/tvTranslation"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Type text above, then tap Translate →"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    android:textColor="#FF5070"
+                    android:gravity="center"
+                    android:padding="10dp"
+                    android:background="@drawable/camera_panel_bg"
+                    android:minHeight="48dp" />
+
+            </LinearLayout>
+
+            <!-- ── Input panel ── -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:background="#161D2B"
+                android:paddingStart="14dp"
+                android:paddingEnd="14dp"
+                android:paddingTop="14dp"
+                android:paddingBottom="18dp">
+
+                <!-- Text field + mic row -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="12dp">
+
+                    <EditText
+                        android:id="@+id/etInputText"
+                        android:layout_width="0dp"
+                        android:layout_height="52dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/input_field_dark"
+                        android:hint="Type a word or phrase (e.g., HELLO WORLD)…"
+                        android:textSize="15sp"
+                        android:textColor="#FFFFFF"
+                        android:textColorHint="#6B6080"
+                        android:paddingStart="16dp"
+                        android:paddingEnd="16dp"
+                        android:inputType="text"
+                        android:singleLine="true" />
+
+                    <Button
+                        android:id="@+id/btnVoiceInput"
+                        android:layout_width="52dp"
+                        android:layout_height="52dp"
+                        android:text="🎤"
+                        android:textSize="20sp"
+                        android:background="@drawable/btn_coral_rounded"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginStart="10dp"
+                        android:padding="0dp"
+                        android:stateListAnimator="@null" />
+
+                </LinearLayout>
+
+                <!-- Usage tips -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Try words: HELLO · THANK YOU · PLEASE · YES · NO · HELP · I LOVE YOU\nOr tap ⌨ below to compose sign-by-sign · ▶ Play to animate, ⏸ Pause, ✕ Clear"
+                    android:textSize="10sp"
+                    android:textColor="#4D6080"
+                    android:gravity="center"
+                    android:maxLines="2"
+                    android:lineSpacingMultiplier="1.3"
+                    android:layout_marginBottom="12dp" />
+
+                <!-- Action buttons row 1: Translate, Play, Pause, Clear -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center">
+
+                    <Button
+                        android:id="@+id/btnTranslate"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="Translate"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:background="@drawable/btn_gradient_primary"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginEnd="5dp"
+                        android:stateListAnimator="@null" />
+
+                    <Button
+                        android:id="@+id/btnPlay"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="▶ Play"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#22C55E"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginStart="5dp"
+                        android:layout_marginEnd="5dp"
+                        android:stateListAnimator="@null" />
+
+                    <Button
+                        android:id="@+id/btnPause"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="⏸ Pause"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#F59E0B"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginStart="5dp"
+                        android:layout_marginEnd="5dp"
+                        android:stateListAnimator="@null" />
+
+                    <Button
+                        android:id="@+id/btnClear"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="✕ Clear"
+                        android:textSize="12sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#EF4444"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginStart="5dp"
+                        android:stateListAnimator="@null" />
+
+                </LinearLayout>
+
+                <!-- Action buttons row 2: Speak + Tap keyboard toggle -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="8dp">
+
+                    <Button
+                        android:id="@+id/btnSpeak"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="🔊 Speak"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#6B52AB"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginEnd="5dp"
+                        android:stateListAnimator="@null" />
+
+                    <Button
+                        android:id="@+id/btnToggleTap"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:text="⌨ Tap Letters"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:backgroundTint="#1E3A8A"
+                        android:textColor="#FFFFFF"
+                        android:layout_marginStart="5dp"
+                        android:stateListAnimator="@null" />
+
+                </LinearLayout>
+
+                <!-- ── Tap keyboard section (hidden by default) ── -->
+                <LinearLayout
+                    android:id="@+id/layoutTapKeyboard"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone"
+                    android:layout_marginTop="12dp"
+                    android:background="#0F1929"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp">
+
+                    <!-- Composed display + backspace -->
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:layout_marginBottom="10dp">
+
+                        <TextView
+                            android:id="@+id/tvComposed"
+                            android:layout_width="0dp"
+                            android:layout_height="40dp"
+                            android:layout_weight="1"
+                            android:text="Tap letters or words below…"
+                            android:textSize="13sp"
+                            android:textColor="#666688"
+                            android:gravity="center_vertical"
+                            android:paddingStart="12dp"
+                            android:paddingEnd="8dp"
+                            android:background="@drawable/input_field_dark"
+                            android:singleLine="true"
+                            android:ellipsize="start" />
+
+                        <Button
+                            android:id="@+id/btnBackspace"
+                            android:layout_width="48dp"
+                            android:layout_height="40dp"
+                            android:text="⌫"
+                            android:textSize="18sp"
+                            android:backgroundTint="#374151"
+                            android:textColor="#FFFFFF"
+                            android:layout_marginStart="8dp"
+                            android:padding="0dp"
+                            android:stateListAnimator="@null" />
+
+                    </LinearLayout>
+
+                    <!-- Word chips horizontal scroll -->
+                    <HorizontalScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:scrollbars="none"
+                        android:layout_marginBottom="10dp">
+
+                        <LinearLayout
+                            android:id="@+id/rowTapWords"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:gravity="center_vertical" />
+
+                    </HorizontalScrollView>
+
+                    <!-- Letter grid A–Z (built programmatically) -->
+                    <GridLayout
+                        android:id="@+id/gridTapLetters"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:columnCount="6" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Tap ▶ Play to animate all  ·  Tap the character above to step through"
+                        android:textSize="9sp"
+                        android:textColor="#4D6080"
+                        android:gravity="center"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="2dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
 
         </LinearLayout>
 
-        <!-- Hint text -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Try: HELLO · THANK YOU · PLEASE · YES · NO · HELP · I LOVE YOU"
-            android:textSize="10sp"
-            android:textColor="#4D6080"
-            android:gravity="center"
-            android:layout_marginBottom="12dp" />
-
-        <!-- Action buttons row -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal"
-            android:gravity="center">
-
-            <Button
-                android:id="@+id/btnTranslate"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="Translate"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:background="@drawable/btn_gradient_primary"
-                android:textColor="#FFFFFF"
-                android:layout_marginEnd="5dp"
-                android:stateListAnimator="@null" />
-
-            <Button
-                android:id="@+id/btnPlay"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="▶ Play"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:backgroundTint="#22C55E"
-                android:textColor="#FFFFFF"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="5dp"
-                android:stateListAnimator="@null" />
-
-            <Button
-                android:id="@+id/btnPause"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="⏸ Pause"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:backgroundTint="#F59E0B"
-                android:textColor="#FFFFFF"
-                android:layout_marginStart="5dp"
-                android:layout_marginEnd="5dp"
-                android:stateListAnimator="@null" />
-
-            <Button
-                android:id="@+id/btnClear"
-                android:layout_width="0dp"
-                android:layout_height="48dp"
-                android:layout_weight="1"
-                android:text="✕ Clear"
-                android:textSize="12sp"
-                android:textStyle="bold"
-                android:backgroundTint="#EF4444"
-                android:textColor="#FFFFFF"
-                android:layout_marginStart="5dp"
-                android:stateListAnimator="@null" />
-
-        </LinearLayout>
-
-    </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
 </LinearLayout>

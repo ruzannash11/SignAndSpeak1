@@ -38,6 +38,9 @@ public class ASLCharacterView extends View {
     private final Paint shadowP  = aa(new Paint());
     private final Paint labelP   = aa(new Paint());
 
+    private final Paint handGlowP = aa(new Paint()); // spotlight behind signing hand
+    private final Paint motionP   = aa(new Paint()); // motion-path indicator for J, Z, YES, SORRY…
+
     // Previously-inline paints (now class fields to avoid per-frame allocation)
     private final Paint strandP     = aa(new Paint());
     private final Paint goldP       = aa(new Paint());
@@ -75,6 +78,7 @@ public class ASLCharacterView extends View {
     private long lastBlink = 0;
 
     private String currentSign = "?";
+    private boolean signChangeAnimEnabled = false;
 
     public ASLCharacterView(Context context) { super(context); init(); }
     public ASLCharacterView(Context context, AttributeSet attrs) { super(context, attrs); init(); }
@@ -147,6 +151,14 @@ public class ASLCharacterView extends View {
         oArcP.setColor(0xFFFFCBA4);  oArcP.setStyle(Paint.Style.STROKE);  oArcP.setStrokeCap(Paint.Cap.ROUND);
         xHookP.setColor(0xFFFFCBA4); xHookP.setStyle(Paint.Style.STROKE); xHookP.setStrokeCap(Paint.Cap.ROUND);
 
+        handGlowP.setColor(0x1AFFFFFF);
+        handGlowP.setStyle(Paint.Style.FILL);
+
+        motionP.setColor(0xCCFFD700);
+        motionP.setStyle(Paint.Style.STROKE);
+        motionP.setStrokeCap(Paint.Cap.ROUND);
+        motionP.setStrokeJoin(Paint.Join.ROUND);
+
         setupAnimations();
     }
 
@@ -179,16 +191,17 @@ public class ASLCharacterView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
-        sc = Math.min(h / 700f, w / 280f);
-        cx = w / 2f;
-        cy = h * 0.24f;
+        // w/560 instead of w/280 prevents the signing hand from going off-screen on tall views
+        sc = Math.min(h / 700f, w / 560f);
+        cx = w * 0.46f;  // slightly left so right signing hand sits near view center
+        cy = h * 0.23f;
 
-        lShX = cx - 108*sc;  lShY = cy + 148*sc;
-        rShX = cx + 108*sc;  rShY = cy + 148*sc;
-        lElX = lShX - 88*sc; lElY = lShY + 120*sc;
-        rElX = rShX + 82*sc; rElY = rShY + 88*sc;
-        lHaX = lElX - 64*sc; lHaY = lElY + 42*sc;
-        rHaX = rElX + 72*sc; rHaY = rElY + 8*sc;
+        lShX = cx -  80*sc; lShY = cy + 148*sc;
+        rShX = cx +  90*sc; rShY = cy + 148*sc;
+        lElX = lShX - 60*sc; lElY = lShY + 110*sc;
+        rElX = rShX + 68*sc; rElY = rShY +  85*sc;
+        lHaX = lElX - 40*sc; lHaY = lElY +  40*sc;
+        rHaX = rElX + 58*sc; rHaY = rElY +   8*sc;
         rHaXDraw = rHaX;
         rHaYDraw  = rHaY;
 
@@ -205,6 +218,7 @@ public class ASLCharacterView extends View {
         cArcP.setStrokeWidth(20f * sc);
         oArcP.setStrokeWidth(22f * sc);
         xHookP.setStrokeWidth(18f * sc);
+        motionP.setStrokeWidth(4.5f * sc);
 
         // Rebuild gradient shaders that depend on layout positions
         float hr = 102 * sc;
@@ -427,6 +441,8 @@ public class ASLCharacterView extends View {
         palm(canvas, lHaX, lHaY);
         fist(canvas, lHaX, lHaY);
 
+        // Soft spotlight so the signing hand stands out
+        canvas.drawCircle(rHaXDraw, rHaYDraw - 40*sc, 90*sc, handGlowP);
         palm(canvas, rHaXDraw, rHaYDraw);
         drawSign(canvas, rHaXDraw, rHaYDraw);
     }
@@ -812,21 +828,121 @@ public class ASLCharacterView extends View {
         th(canvas, x - 50*sc, y - 22*sc, 32, 315f);
     }
 
+    // ── MOTION-VARIANT HAND SHAPES ────────────────────────────────────────────
+
+    /** R: index crosses over middle — draw middle first (behind), then rotate index 12° over it */
+    private void rHand(Canvas canvas, float x, float y) {
+        fg(canvas, x - 4*sc,  y - 96*sc, 86, false); // middle (behind)
+        fg(canvas, x - 38*sc, y - 42*sc,  0, true);  // ring curled
+        fg(canvas, x + 36*sc, y - 42*sc,  0, true);  // pinky curled
+        th(canvas, x - 50*sc, y - 26*sc, 34, 320f);
+        canvas.save();
+        canvas.rotate(12f, x + 14*sc, y);             // index rotated forward to cross middle
+        fg(canvas, x + 14*sc, y - 96*sc, 86, false);
+        canvas.restore();
+    }
+
+    /** J: I-hand (pinky up) + gold J-curve showing the wrist motion */
+    private void jHand(Canvas canvas, float x, float y) {
+        fg(canvas, x - 28*sc, y - 44*sc,  0, true);
+        fg(canvas, x -  8*sc, y - 44*sc,  0, true);
+        fg(canvas, x + 12*sc, y - 44*sc,  0, true);
+        fg(canvas, x + 34*sc, y - 80*sc, 70, false);  // pinky up
+        th(canvas, x - 44*sc, y - 22*sc, 32, 310f);
+        // J-curve from pinky tip: down then hooks left
+        Path jp = new Path();
+        jp.moveTo(x + 46*sc, y - 80*sc);
+        jp.cubicTo(x + 62*sc, y - 40*sc, x + 62*sc, y - 12*sc, x + 36*sc, y - 4*sc);
+        canvas.drawPath(jp, motionP);
+        canvas.drawLine(x + 36*sc, y - 4*sc,  x + 26*sc, y - 14*sc, motionP);
+        canvas.drawLine(x + 36*sc, y - 4*sc,  x + 32*sc, y + 8*sc,  motionP);
+    }
+
+    /** Z: D-hand (index pointing) + gold Z-path traced in the air */
+    private void zHand(Canvas canvas, float x, float y) {
+        fg(canvas, x,         y - 105*sc, 95, false);
+        fg(canvas, x - 22*sc, y - 48*sc,   0, true);
+        fg(canvas, x + 18*sc, y - 48*sc,   0, true);
+        fg(canvas, x + 38*sc, y - 42*sc,   0, true);
+        th(canvas, x - 35*sc, y - 24*sc,  34, 330f);
+        // Z-shape drawn above the pointing finger
+        float zy  = y - 122*sc;
+        float zL  = x - 30*sc, zR = x + 30*sc;
+        canvas.drawLine(zL, zy,         zR, zy,         motionP);  // top stroke →
+        canvas.drawLine(zR, zy,         zL, zy + 28*sc, motionP);  // diagonal ↙
+        canvas.drawLine(zL, zy + 28*sc, zR, zy + 28*sc, motionP);  // bottom stroke →
+        canvas.drawLine(zR, zy + 28*sc, zR - 10*sc, zy + 16*sc,   motionP); // arrow tip
+    }
+
+    /** YES: A-fist + up/down nod arrows showing the wrist-nod motion */
+    private void yesHand(Canvas canvas, float x, float y) {
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
+        th(canvas, x - 40*sc, y - 18*sc, 34, 310f);
+        // Double-headed nod arrow to the right of fist
+        float ax = x + 58*sc, aT = y - 58*sc, aB = y - 18*sc;
+        canvas.drawLine(ax, aT + 10*sc, ax, aB - 10*sc, motionP);
+        canvas.drawLine(ax - 8*sc, aT + 20*sc, ax, aT + 10*sc, motionP); // up arrowhead
+        canvas.drawLine(ax + 8*sc, aT + 20*sc, ax, aT + 10*sc, motionP);
+        canvas.drawLine(ax - 8*sc, aB - 20*sc, ax, aB - 10*sc, motionP); // down arrowhead
+        canvas.drawLine(ax + 8*sc, aB - 20*sc, ax, aB - 10*sc, motionP);
+    }
+
+    /** SORRY: A-fist + circular rubbing motion indicator on chest */
+    private void sorryHand(Canvas canvas, float x, float y) {
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
+        th(canvas, x - 40*sc, y - 18*sc, 34, 310f);
+        // Clockwise circle around the fist center
+        float cr = 40*sc, cy2 = y - 40*sc;
+        canvas.drawArc(new RectF(x - cr, cy2 - cr, x + cr, cy2 + cr), -40, 300, false, motionP);
+        // Arrow at end of arc
+        float ex = x + cr * 0.77f, ey = cy2 - cr * 0.64f;
+        canvas.drawLine(ex, ey, ex - 12*sc, ey - 4*sc, motionP);
+        canvas.drawLine(ex, ey, ex - 4*sc,  ey + 12*sc, motionP);
+    }
+
+    /** THANK YOU: flat open hand + forward-motion arrow from chin */
+    private void thankYouHand(Canvas canvas, float x, float y) {
+        flat(canvas, x, y);
+        // Forward arrow above hand
+        float ay = y - 104*sc;
+        canvas.drawLine(x - 28*sc, ay, x + 24*sc, ay, motionP);
+        canvas.drawLine(x + 24*sc, ay, x + 14*sc, ay - 10*sc, motionP);
+        canvas.drawLine(x + 24*sc, ay, x + 14*sc, ay + 10*sc, motionP);
+    }
+
+    /** PLEASE: flat hand + small clockwise circle (rubbing chest) */
+    private void pleaseHand(Canvas canvas, float x, float y) {
+        flat(canvas, x, y);
+        float cr = 34*sc, cy2 = y - 68*sc;
+        canvas.drawArc(new RectF(x - cr, cy2 - cr, x + cr, cy2 + cr), -60, 310, false, motionP);
+        float ex = x + cr * 0.5f, ey = cy2 - cr * 0.87f;
+        canvas.drawLine(ex, ey, ex + 12*sc, ey + 4*sc,  motionP);
+        canvas.drawLine(ex, ey, ex + 4*sc,  ey - 12*sc, motionP);
+    }
+
     // ── SIGN DISPATCH ─────────────────────────────────────────────────────────
 
     private void drawSign(Canvas canvas, float x, float y) {
         switch (currentSign) {
-            // Words
-            case "HELLO": case "GOODBYE": case "WELCOME": wave(canvas, x, y);     break;
-            case "THANK YOU": case "PLEASE":               flat(canvas, x, y);     break;
-            case "YES": case "SORRY":                      fist(canvas, x, y);     break;
-            case "NO":                                     two(canvas, x, y);      break;
-            case "HELP":                                   help(canvas, x, y);     break;
-            case "I LOVE YOU":                             iLoveYou(canvas, x, y); break;
-            case "GOOD":                                   thumbUp(canvas, x, y);  break;
-            case "BAD":                                    thumbDown(canvas, x, y);break;
-            case "OPEN":                                   openHand(canvas, x, y); break;
-            // Letters A–Z
+            // Word signs
+            case "HELLO": case "GOODBYE": case "WELCOME": wave(canvas, x, y);          break;
+            case "THANK YOU": thankYouHand(canvas, x, y); break;
+            case "PLEASE":    pleaseHand(canvas, x, y);   break;
+            case "YES":       yesHand(canvas, x, y);      break;
+            case "SORRY":     sorryHand(canvas, x, y);    break;
+            case "NO":                                     two(canvas, x, y);           break;
+            case "HELP":                                   help(canvas, x, y);          break;
+            case "I LOVE YOU":                             iLoveYou(canvas, x, y);      break;
+            case "GOOD":                                   thumbUp(canvas, x, y);       break;
+            case "BAD":                                    thumbDown(canvas, x, y);     break;
+            case "OPEN":                                   openHand(canvas, x, y);      break;
+            // Letters A–Z (every letter has its own distinct shape)
             case "A":  fist(canvas, x, y);    break;
             case "B":  openHand(canvas, x, y);break;
             case "C":  cHand(canvas, x, y);   break;
@@ -836,7 +952,7 @@ public class ASLCharacterView extends View {
             case "G":  gHand(canvas, x, y);   break;
             case "H":  hHand(canvas, x, y);   break;
             case "I":  iHand(canvas, x, y);   break;
-            case "J":  iHand(canvas, x, y);   break; // J is I + motion
+            case "J":  jHand(canvas, x, y);   break; // distinct: I + J-curve arc
             case "K":  kHand(canvas, x, y);   break;
             case "L":  lHand(canvas, x, y);   break;
             case "M":  mHand(canvas, x, y);   break;
@@ -844,7 +960,7 @@ public class ASLCharacterView extends View {
             case "O":  oHand(canvas, x, y);   break;
             case "P":  pHand(canvas, x, y);   break;
             case "Q":  qHand(canvas, x, y);   break;
-            case "R":  vHand(canvas, x, y);   break; // R ≈ V crossed
+            case "R":  rHand(canvas, x, y);   break; // distinct: V with crossed fingers
             case "S":  sHand(canvas, x, y);   break;
             case "T":  tHand(canvas, x, y);   break;
             case "U":  uHand(canvas, x, y);   break;
@@ -852,7 +968,7 @@ public class ASLCharacterView extends View {
             case "W":  wHand(canvas, x, y);   break;
             case "X":  xHand(canvas, x, y);   break;
             case "Y":  yHand(canvas, x, y);   break;
-            case "Z":  pointing(canvas, x, y);break; // Z is D + motion
+            case "Z":  zHand(canvas, x, y);   break; // distinct: D + Z-path arc
             default:   openHand(canvas, x, y);break;
         }
     }
@@ -860,8 +976,12 @@ public class ASLCharacterView extends View {
     // ── LABEL ─────────────────────────────────────────────────────────────────
 
     private void drawLabel(Canvas canvas) {
-        labelP.setTextSize(40f * Math.min(sc, 1.8f));
-        canvas.drawText(label(), cx, getHeight() - 22f, labelP);
+        String txt = label();
+        if (txt.isEmpty()) return;
+        labelP.setTextSize(30f * Math.min(sc, 1.6f));
+        // Place label just below the signing hand so it stays close to the action
+        float labelY = Math.min(rHaYDraw + 100*sc, getHeight() - 20f);
+        canvas.drawText(txt, cx, labelY, labelP);
     }
 
     private String label() {
@@ -878,6 +998,9 @@ public class ASLCharacterView extends View {
             case "GOOD":      return "GOOD — thumbs up";
             case "BAD":       return "BAD — thumbs down";
             case "I LOVE YOU":return "I LOVE YOU";
+            case "J":         return "Letter J — pinky traces J downward";
+            case "R":         return "Letter R — cross index over middle";
+            case "Z":         return "Letter Z — index traces Z in air";
             case "?":         return "";
             default:
                 if (currentSign.length() == 1) return "Letter  " + currentSign;
@@ -888,8 +1011,22 @@ public class ASLCharacterView extends View {
     // ── PUBLIC API ────────────────────────────────────────────────────────────
 
     public void setSign(String sign) {
-        currentSign = (sign == null || sign.trim().isEmpty()) ? "?" : sign.trim().toUpperCase();
+        String newSign = (sign == null || sign.trim().isEmpty()) ? "?" : sign.trim().toUpperCase();
+        if (!newSign.equals(currentSign) && signChangeAnimEnabled) {
+            setScaleX(0.82f);
+            setScaleY(0.82f);
+            animate()
+                .scaleX(1f).scaleY(1f)
+                .setDuration(280)
+                .setInterpolator(new android.view.animation.OvershootInterpolator(2.4f))
+                .start();
+        }
+        currentSign = newSign;
         invalidate();
+    }
+
+    public void setSignChangeAnimEnabled(boolean enabled) {
+        signChangeAnimEnabled = enabled;
     }
 
     /** Start waving animation (for HELLO/GOODBYE/WELCOME type signs). */

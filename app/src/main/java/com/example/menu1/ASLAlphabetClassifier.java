@@ -3,14 +3,31 @@ package com.example.menu1;
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark;
 import java.util.List;
 
+/**
+ * Classifies ASL hand signs from MediaPipe landmarks.
+ *
+ * All distance/position thresholds are normalised to hand scale
+ * (wrist-to-middle-MCP distance) so detection is robust at any
+ * distance from the camera.
+ *
+ * Rule ordering: most-specific / most-distinctive first so a
+ * general rule cannot shadow a more precise one below it.
+ */
 public class ASLAlphabetClassifier {
+
+    // ── Helpers ───────────────────────────────────────────────────────────────
+
+    private float dist(NormalizedLandmark a, NormalizedLandmark b) {
+        float dx = a.x() - b.x(), dy = a.y() - b.y();
+        return (float) Math.sqrt(dx * dx + dy * dy);
+    }
+
+    // ── Public entry point ────────────────────────────────────────────────────
 
     public String classifyHandLandmarks(List<List<NormalizedLandmark>> hands) {
         if (hands == null || hands.isEmpty()) return "No hand detected";
-
         StringBuilder result = new StringBuilder();
-        for (int h = 0; h < hands.size(); h++) {
-            List<NormalizedLandmark> hand = hands.get(h);
+        for (List<NormalizedLandmark> hand : hands) {
             if (hand.size() >= 21) {
                 if (result.length() > 0) result.append("  |  ");
                 result.append(recognizeASLSign(hand));
@@ -19,154 +36,210 @@ public class ASLAlphabetClassifier {
         return result.length() > 0 ? result.toString() : "?";
     }
 
+    // ── Core classifier ───────────────────────────────────────────────────────
+
     private String recognizeASLSign(List<NormalizedLandmark> hand) {
-        NormalizedLandmark wrist      = hand.get(0);
-        NormalizedLandmark thumbMCP   = hand.get(2);
-        NormalizedLandmark thumbTip   = hand.get(4);
-        NormalizedLandmark indexMCP   = hand.get(5);
-        NormalizedLandmark indexPIP   = hand.get(6);
-        NormalizedLandmark indexDIP   = hand.get(7);
-        NormalizedLandmark indexTip   = hand.get(8);
-        NormalizedLandmark middleMCP  = hand.get(9);
-        NormalizedLandmark middlePIP  = hand.get(10);
-        NormalizedLandmark middleDIP  = hand.get(11);
-        NormalizedLandmark middleTip  = hand.get(12);
-        NormalizedLandmark ringMCP    = hand.get(13);
-        NormalizedLandmark ringDIP    = hand.get(15);
-        NormalizedLandmark ringTip    = hand.get(16);
-        NormalizedLandmark pinkyMCP   = hand.get(17);
-        NormalizedLandmark pinkyDIP   = hand.get(19);
-        NormalizedLandmark pinkyTip   = hand.get(20);
 
-        // Finger extension: tip above MCP in Y (smaller Y = higher on screen)
-        boolean indexUp  = indexTip.y()  < indexMCP.y();
-        boolean middleUp = middleTip.y() < middleMCP.y();
-        boolean ringUp   = ringTip.y()   < ringMCP.y();
-        boolean pinkyUp  = pinkyTip.y()  < pinkyMCP.y();
+        // ── Landmarks ──────────────────────────────────────────────────────
+        NormalizedLandmark wrist     = hand.get(0);
+        NormalizedLandmark thumbMCP  = hand.get(2);
+        NormalizedLandmark thumbTip  = hand.get(4);
+        NormalizedLandmark indexMCP  = hand.get(5);
+        NormalizedLandmark indexPIP  = hand.get(6);
+        NormalizedLandmark indexDIP  = hand.get(7);
+        NormalizedLandmark indexTip  = hand.get(8);
+        NormalizedLandmark middleMCP = hand.get(9);
+        NormalizedLandmark middlePIP = hand.get(10);
+        NormalizedLandmark middleTip = hand.get(12);
+        NormalizedLandmark ringMCP   = hand.get(13);
+        NormalizedLandmark ringPIP   = hand.get(14);
+        NormalizedLandmark ringTip   = hand.get(16);
+        NormalizedLandmark pinkyMCP  = hand.get(17);
+        NormalizedLandmark pinkyPIP  = hand.get(18);
+        NormalizedLandmark pinkyTip  = hand.get(20);
 
-        // Finger curling: tip below DIP
-        boolean indexCurled  = indexTip.y()  > indexDIP.y();
-        boolean middleCurled = middleTip.y() > middleDIP.y();
-        boolean ringCurled   = ringTip.y()   > ringDIP.y();
-        boolean pinkyCurled  = pinkyTip.y()  > pinkyDIP.y();
+        // ── Scale: wrist-to-middle-MCP, normalises every threshold ─────────
+        float scale = dist(wrist, middleMCP);
+        if (scale < 0.01f) return "?";
 
-        boolean allUp       = indexUp && middleUp && ringUp && pinkyUp;
-        boolean allCurled   = !indexUp && !middleUp && !ringUp && !pinkyUp;
+        // Extension amount per finger: positive → finger pointing UP (tip above MCP)
+        float iExt = indexMCP.y()  - indexTip.y();
+        float mExt = middleMCP.y() - middleTip.y();
+        float rExt = ringMCP.y()   - ringTip.y();
+        float pExt = pinkyMCP.y()  - pinkyTip.y();
 
-        boolean thumbUp    = thumbTip.y() < thumbMCP.y();
-        boolean thumbDown  = thumbTip.y() > wrist.y();
-        // Thumb extended sideways (right of MCP for right hand)
-        boolean thumbSide  = Math.abs(thumbTip.x() - thumbMCP.x()) > 0.08f;
-        boolean thumbTouch = Math.abs(thumbTip.x() - indexTip.x()) < 0.06f
-                          && Math.abs(thumbTip.y() - indexTip.y()) < 0.06f;
-        boolean handHigh   = indexTip.y() < wrist.y() - 0.12f;
+        float th = scale * 0.18f;   // minimum extension to call a finger "up"
 
-        // ── WORD GESTURES (checked first, distinct conditions) ────────────────
+        boolean iUp = iExt > th;
+        boolean mUp = mExt > th;
+        boolean rUp = rExt > th;
+        boolean pUp = pExt > th;
 
-        // HELLO: all 5 fingers open, thumb out sideways, hand high
-        if (allUp && thumbSide && handHigh) return "HELLO";
+        // Curled: tip has fallen below its PIP joint
+        boolean iCurl = indexTip.y()  > indexPIP.y();
+        boolean mCurl = middleTip.y() > middlePIP.y();
+        boolean rCurl = ringTip.y()   > ringPIP.y();
+        boolean pCurl = pinkyTip.y()  > pinkyPIP.y();
 
-        // THANK YOU: all 4 fingers up, thumb NOT extended sideways (near palm), hand not forced high
-        if (allUp && !thumbSide && !handHigh) return "THANK YOU";
+        // Bent: between extended and curled (used for X hook, P/Q direction)
+        boolean iBent  = !iUp && !iCurl;
 
-        // I LOVE YOU: thumb + index + pinky up, middle + ring curled
-        if (thumbSide && indexUp && pinkyUp && middleCurled && ringCurled) return "I LOVE YOU";
+        // Horizontal: finger tip near-level with its MCP (pointing sideways, not up)
+        boolean iHoriz = Math.abs(iExt) < scale * 0.10f;
+        boolean mHoriz = Math.abs(mExt) < scale * 0.10f;
 
-        // GOOD: only thumb up, all fingers curled, thumbs-up shape
-        if (thumbUp && allCurled && !thumbDown) return "GOOD";
+        boolean allUp   = iUp   && mUp   && rUp   && pUp;
+        boolean allCurl = iCurl && mCurl && rCurl && pCurl;
 
-        // BAD: thumb pointing down, all fingers curled
-        if (thumbDown && allCurled && !thumbUp) return "BAD";
+        // ── Thumb ──────────────────────────────────────────────────────────
+        float tExt = thumbMCP.y() - thumbTip.y();
+        boolean tUp   = tExt > scale * 0.22f;          // thumb pointing clearly upward
+        boolean tDown = thumbTip.y() > wrist.y() + scale * 0.08f;  // past wrist = thumbs-down
+        boolean tOut  = dist(thumbTip, indexMCP) > scale * 0.52f;  // thumb spread away from palm
 
-        // NO: index + middle up, others curled, no thumb side
-        if (indexUp && middleUp && !ringUp && !pinkyUp && !thumbSide) return "NO";
+        // Thumb touching another fingertip
+        boolean tTouchIdx = dist(thumbTip, indexTip)  < scale * 0.30f;
+        boolean tTouchMid = dist(thumbTip, middleTip) < scale * 0.36f;
 
-        // HELP: all fingers up, thumb up
-        if (allUp && thumbUp) return "HELP";
+        // ── Position helpers ───────────────────────────────────────────────
+        boolean handHigh = indexTip.y() < wrist.y() - scale * 0.50f;
+        float   imDist   = Math.abs(indexTip.x() - middleTip.x());   // index-middle x-spread
+        float   palmY    = (indexMCP.y() + middleMCP.y()
+                          + ringMCP.y()  + pinkyMCP.y()) * 0.25f;
 
-        // SORRY: closed fist, all curled, thumb wraps (no thumb side)
-        if (allCurled && !thumbSide && !thumbUp) return "SORRY";
+        // ══════════════════════════════════════════════════════════════════
+        //  WORD SIGNS — only shapes that are truly visually distinct
+        // ══════════════════════════════════════════════════════════════════
 
-        // YES: fist nodding (all curled, thumb side) — closed fist variant
-        if (allCurled && thumbSide) return "YES";
+        // HELLO: all 5 open, thumb spread, hand raised
+        if (allUp && tOut && handHigh) return "HELLO";
 
-        // PLEASE: 4 fingers up, thumb near palm (overlaps THANK YOU at different height)
-        if (allUp && !thumbSide && handHigh) return "PLEASE";
+        // I LOVE YOU: thumb + index + pinky out, middle + ring curled
+        if (tOut && iUp && pUp && mCurl && rCurl) return "I LOVE YOU";
 
-        // ── ASL LETTERS A – Z ────────────────────────────────────────────────
+        // GOOD (thumbs-up): tight fist + thumb pointing clearly upward
+        if (tUp && !tDown && iCurl && mCurl && rCurl && pCurl) return "GOOD";
 
-        // A: closed fist, thumb rests on side of index
-        if (allCurled && thumbSide) return "A";
+        // BAD (thumbs-down): tight fist + thumb pointing past wrist
+        if (tDown && !tUp && iCurl && mCurl && rCurl && pCurl) return "BAD";
 
-        // B: 4 fingers straight up, thumb folded across palm
-        if (allUp && !thumbSide) return "B";
+        // ══════════════════════════════════════════════════════════════════
+        //  LETTERS  — ordered most-specific first
+        // ══════════════════════════════════════════════════════════════════
 
-        // C: all fingers curved in C shape (tips near thumb level)
-        if (!allCurled && !allUp
-                && Math.abs(indexTip.y() - thumbTip.y()) < 0.18f
-                && indexTip.x() > thumbTip.x() + 0.05f) return "C";
+        // ── Single-extended-finger group ───────────────────────────────────
 
-        // D: index up, others form O with thumb
-        if (indexUp && !middleUp && !ringUp && !pinkyUp && thumbTouch) return "D";
+        // Y  thumb + pinky, middle three curled
+        if (tOut && pUp && !iUp && !mUp && !rUp) return "Y";
 
-        // E: all fingers bent into palm (tips at mid-palm height)
-        if (indexCurled && middleCurled && ringCurled && pinkyCurled && !thumbSide) return "E";
+        // L  index up + thumb out sideways (clear L-shape, thumb NOT pointing up)
+        if (iUp && !mUp && !rUp && !pUp && tOut && !tUp) return "L";
 
-        // F: thumb touches index tip, other 3 fingers up
-        if (thumbTouch && middleUp && ringUp && pinkyUp) return "F";
+        // I  only pinky up, no thumb extension
+        if (!iUp && !mUp && !rUp && pUp && !tOut) return "I";
 
-        // G: index + thumb pointing sideways (horizontal)
-        if (indexUp && !middleUp && !ringUp && !pinkyUp && thumbSide
-                && Math.abs(indexTip.y() - thumbTip.y()) < 0.1f) return "G";
+        // ── Two-finger-up group (index + middle) ───────────────────────────
 
-        // H: index + middle pointing sideways together
-        if (indexUp && middleUp && !ringUp && !pinkyUp
-                && Math.abs(indexTip.x() - middleTip.x()) < 0.06f) return "H";
+        // K  index + middle up, thumb pointing up between them
+        if (iUp && mUp && !rUp && !pUp && tUp && !tOut) return "K";
 
-        // I: only pinky up
-        if (!indexUp && !middleUp && !ringUp && pinkyUp && !thumbSide) return "I";
+        // V  index + middle widely spread
+        if (iUp && mUp && !rUp && !pUp && imDist > scale * 0.25f) return "V";
 
-        // K: index + middle up, thumb between them
-        if (indexUp && middleUp && !ringUp && !pinkyUp
-                && thumbTip.y() < indexMCP.y()) return "K";
+        // R  index + middle up, nearly touching/crossing (crossed fingers)
+        if (iUp && mUp && !rUp && !pUp && imDist < scale * 0.07f) return "R";
 
-        // L: index up + thumb sideways (L shape)
-        if (indexUp && !middleUp && !ringUp && !pinkyUp && thumbSide) return "L";
+        // U  index + middle up, close together (not crossed)
+        if (iUp && mUp && !rUp && !pUp && imDist < scale * 0.20f) return "U";
 
-        // M: three fingers folded over thumb (index+middle+ring curled)
-        if (indexCurled && middleCurled && ringCurled && !pinkyUp && !thumbSide) return "M";
+        // H  index + middle HORIZONTAL (pointing sideways, tips at MCP level)
+        //    Checked SEPARATELY from the up-group so iUp=false fingers can still match
+        if (iHoriz && mHoriz && !rUp && !pUp && !tOut
+                && Math.abs(indexTip.y() - middleTip.y()) < scale * 0.10f) return "H";
 
-        // N: two fingers folded over thumb (index+middle curled)
-        if (indexCurled && middleCurled && !ringUp && !pinkyUp && !thumbSide) return "N";
+        // NO  two-finger tap — index + middle both extended but neither clearly horizontal
+        //     (any remaining case after V/R/U — avoids being swallowed by H)
+        if (iUp && mUp && !rUp && !pUp) return "NO";
 
-        // O: all fingers and thumb curve to form O
-        if (!allUp && !allCurled && thumbTouch
-                && Math.abs(indexTip.y() - middleTip.y()) < 0.08f) return "O";
+        // ── Three-finger-up group ──────────────────────────────────────────
 
-        // R: index + middle crossed (close together)
-        if (indexUp && middleUp && !ringUp && !pinkyUp
-                && Math.abs(indexTip.x() - middleTip.x()) > 0.05f) return "V";  // treated as V here
+        // W  index + middle + ring all up
+        if (iUp && mUp && rUp && !pUp) return "W";
 
-        // U: index + middle up, close together
-        if (indexUp && middleUp && !ringUp && !pinkyUp
-                && Math.abs(indexTip.x() - middleTip.x()) <= 0.05f
-                && Math.abs(indexTip.x() - middleTip.x()) > 0.02f) return "U";
+        // ── Pointing / single-index group ──────────────────────────────────
 
-        // V / Peace: index + middle spread apart
-        if (indexUp && middleUp && !ringUp && !pinkyUp
-                && Math.abs(indexTip.x() - middleTip.x()) > 0.08f) return "V";
+        // F  thumb + index form OK ring, middle + ring + pinky up
+        if (tTouchIdx && !iUp && mUp && rUp && pUp) return "F";
 
-        // W: index + middle + ring up
-        if (indexUp && middleUp && ringUp && !pinkyUp) return "W";
+        // D  index pointing up, thumb touching middle (others curl to form O-ring)
+        if (iUp && !mUp && !rUp && !pUp && tTouchMid) return "D";
 
-        // X: index hooked / partially curled
-        if (indexCurled && !indexUp && !middleUp && !ringUp && !pinkyUp && !thumbSide) return "X";
+        // Z  index up only, no thumb contact or extension (traces Z in air)
+        if (iUp && !mUp && !rUp && !pUp && !tOut && !tTouchMid) return "Z";
 
-        // Y: thumb + pinky out, others curled
-        if (thumbSide && pinkyUp && !indexUp && !middleUp && !ringUp) return "Y";
+        // G  index HORIZONTAL + thumb out sideways (both pointing sideways)
+        if (iHoriz && !mUp && !rUp && !pUp && tOut) return "G";
 
-        // Z: index pointing (motion sign — approximate with D)
-        if (indexUp && !middleUp && !ringUp && !pinkyUp && !thumbSide) return "Z";
+        // P  like K but tilted: index bent forward-downward, thumb out
+        if (!iUp && !mUp && !rUp && !pUp && tOut
+                && indexTip.y() > indexMCP.y() + scale * 0.10f) return "P";
+
+        // ── Open-hand group ────────────────────────────────────────────────
+
+        // B  all 4 fingers up, thumb folded across palm (NOT spread out)
+        if (allUp && !tOut) return "B";
+
+        // ── Rounded / O-shape group ────────────────────────────────────────
+
+        // O  thumb + index form circle; none fully up or curled
+        if (!allUp && !allCurl && tTouchIdx
+                && Math.abs(indexTip.y() - middleTip.y()) < scale * 0.28f) return "O";
+
+        // C  C-curve arc: not closed into O, fingers in visible arc
+        if (!allUp && !allCurl && !tTouchIdx
+                && indexTip.x() > thumbTip.x() + scale * 0.15f
+                && Math.abs(indexTip.y() - thumbTip.y()) < scale * 0.52f) return "C";
+
+        // ── Closed-fist variants — ordered by thumb position ───────────────
+
+        // S  fist + thumb OVER finger tops (thumbTip higher/lower-Y than fingertips)
+        if (allCurl && !tOut
+                && thumbTip.y() < indexTip.y()  - scale * 0.04f
+                && thumbTip.y() < middleTip.y() - scale * 0.04f) return "S";
+
+        // T  fist + thumb UP poking between index and middle fingers
+        if (allCurl && tUp && !tOut) return "T";
+
+        // E  all fingers curled with tips close to palm centre (hooked, not tight fist)
+        if (iCurl && mCurl && rCurl && pCurl && !tOut && !tUp
+                && Math.abs(indexTip.y() - palmY) < scale * 0.28f) return "E";
+
+        // A  compact fist, thumb resting to the side (not over fingers, not pointing up)
+        if (allCurl && !tOut && !tUp) return "A";
+
+        // M  index + middle + ring folded over thumb, pinky neutral/curled
+        if (iCurl && mCurl && rCurl && !pUp && !tOut) return "M";
+
+        // N  index + middle folded over thumb, ring + pinky neutral
+        if (iCurl && mCurl && !rCurl && !tOut) return "N";
+
+        // X  index bent/hooked at mid-flex, all other fingers curled
+        if (iBent && mCurl && rCurl && pCurl && !tOut) return "X";
+
+        // Q  like G rotated downward — thumb + index both pointing down
+        if (!iUp && !mUp && !rUp && !pUp && tOut
+                && thumbTip.y() > wrist.y()) return "Q";
+
+        // ── Fallback word signs (static shape is same as a letter) ─────────
+
+        // HELP  all 4 + thumb up (after B which has !tOut, this adds tUp)
+        if (allUp && tUp) return "HELP";
+
+        // THANK YOU / PLEASE  flat-open hand (same static pose as B, reached only with tOut)
+        if (allUp && tOut) return "THANK YOU";
+
+        // YES / SORRY  remaining fist that didn't match S, T, E, or A
+        if (allCurl) return "YES";
 
         return "?";
     }

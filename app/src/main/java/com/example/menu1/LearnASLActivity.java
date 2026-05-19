@@ -1,6 +1,5 @@
 package com.example.menu1;
 
-import android.animation.ObjectAnimator;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.Gravity;
@@ -42,18 +41,18 @@ public class LearnASLActivity extends AppCompatActivity {
     };
 
     private static final String[] WORD_DESCRIPTIONS = {
-        "Wave open hand near head",
-        "Wave hand outward",
-        "Flat hand moves forward from chin",
-        "Flat hand circles on chest",
-        "Nod closed fist",
-        "Index + middle tap together",
-        "Thumb up on open palm",
-        "Closed fist circles on chest",
-        "Thumb up",
-        "Thumb down",
-        "Index + pinky + thumb extend",
-        "Open arm sweeps inward",
+        "Open hand, fingers together · wave side-to-side near your head",
+        "Open hand · wave outward away from you",
+        "Flat hand, fingers together · move forward from your chin",
+        "Flat hand, fingers together · circle clockwise on your chest",
+        "Closed fist · nod it up and down once",
+        "Index + middle finger extended · tap fingertips together twice",
+        "Closed fist, thumb up · rest on an open palm, then lift upward",
+        "Closed fist · rub in small circles over your heart",
+        "Make a fist · extend thumb upward · hold still",
+        "Make a fist · extend thumb downward · hold still",
+        "Extend index finger, pinky, and thumb · hold still — means 'I Love You'",
+        "Open hand, palm up · sweep your arm inward toward your body",
     };
 
     @Override
@@ -63,6 +62,7 @@ public class LearnASLActivity extends AppCompatActivity {
 
         characterView = findViewById(R.id.learnCharacterView);
         tvSignDescription = findViewById(R.id.tvSignDescription);
+        characterView.setSignChangeAnimEnabled(true);
 
         characterView.setSign("HELLO");
         characterView.startWave();
@@ -133,14 +133,17 @@ public class LearnASLActivity extends AppCompatActivity {
     }
 
     private void onSignSelected(View card, String sign, int baseColor) {
-        // Animate previous card back to normal scale
         if (selectedCard != null && selectedCard != card) {
-            animateCardScale(selectedCard, 1.0f);
-            selectedCard.setAlpha(1f);
+            selectedCard.animate().scaleX(1f).scaleY(1f).setDuration(120).start();
         }
         selectedCard = card;
-        // Pop the selected card with a quick scale bounce
-        animateCardScale(card, 0.92f);
+
+        card.animate().scaleX(0.87f).scaleY(0.87f).setDuration(70).withEndAction(() ->
+                card.animate().scaleX(1f).scaleY(1f)
+                        .setDuration(340)
+                        .setInterpolator(new android.view.animation.OvershootInterpolator(2.6f))
+                        .start()
+        ).start();
 
         characterView.stopWave();
         characterView.setSign(sign);
@@ -148,14 +151,12 @@ public class LearnASLActivity extends AppCompatActivity {
         boolean isWaveSign = sign.equals("HELLO") || sign.equals("GOODBYE")
                 || sign.equals("WELCOME") || sign.equals("THANK YOU")
                 || sign.equals("PLEASE");
-
         if (isWaveSign) {
             characterView.startWave();
         } else {
             characterView.startIdle();
         }
 
-        // Update description label
         tvSignDescription.setText(descriptionFor(sign));
 
         if (ttsReady) {
@@ -163,48 +164,39 @@ public class LearnASLActivity extends AppCompatActivity {
         }
     }
 
-    private void animateCardScale(View card, float toScale) {
-        ObjectAnimator scaleX = ObjectAnimator.ofFloat(card, "scaleX", toScale);
-        ObjectAnimator scaleY = ObjectAnimator.ofFloat(card, "scaleY", toScale);
-        scaleX.setDuration(120);
-        scaleY.setDuration(120);
-        scaleX.start();
-        scaleY.start();
-    }
-
     private String descriptionFor(String sign) {
         // Check word signs first
         for (int i = 0; i < WORDS.length; i++) {
             if (WORDS[i][0].equals(sign)) return WORD_DESCRIPTIONS[i];
         }
-        // Letter descriptions
+        // Letter descriptions: hand shape · motion (if any) · memory tip
         switch (sign) {
-            case "A": return "Closed fist, thumb to side";
-            case "B": return "4 fingers up, thumb folded";
-            case "C": return "Curved C shape";
-            case "D": return "Index up, others form O";
-            case "E": return "Fingers bent over thumb";
-            case "F": return "Thumb+index touch, 3 up";
-            case "G": return "Index+thumb point sideways";
-            case "H": return "Index+middle point sideways";
-            case "I": return "Only pinky up";
-            case "J": return "Pinky up, draw J curve";
-            case "K": return "Index+middle up, thumb between";
-            case "L": return "Index up + thumb out";
-            case "M": return "3 fingers fold over thumb";
-            case "N": return "2 fingers fold over thumb";
-            case "O": return "All fingers curve to O";
-            case "P": return "K shape pointed down";
-            case "Q": return "G shape pointed down";
-            case "R": return "Index+middle crossed";
-            case "S": return "Fist, thumb over fingers";
-            case "T": return "Thumb between index+middle";
-            case "U": return "Index+middle up, together";
-            case "V": return "Index+middle up, spread";
-            case "W": return "Index+middle+ring up";
-            case "X": return "Index finger hooked";
-            case "Y": return "Thumb+pinky out";
-            case "Z": return "Index points, draws Z";
+            case "A": return "Make a fist · thumb rests on the side, not over fingers · No motion";
+            case "B": return "All 4 fingers point straight up, together · thumb folds across palm · No motion";
+            case "C": return "Curve all fingers and thumb into a C shape · No motion · Like holding a cup";
+            case "D": return "Index finger points up · other fingers touch thumb to form a circle · No motion";
+            case "E": return "All fingers curl down toward the palm · thumb tucks under · No motion";
+            case "F": return "Thumb and index touch (make an OK circle) · middle, ring, pinky point up · No motion";
+            case "G": return "Index finger and thumb point sideways to the right · other fingers curled · No motion";
+            case "H": return "Index and middle fingers point sideways together · other fingers curled · No motion";
+            case "I": return "Make a fist · extend only the pinky finger upward · No motion";
+            case "J": return "Start with pinky up (like I) · draw a J shape in the air downward then curl";
+            case "K": return "Index and middle fingers point up (like V) · thumb points up between them · No motion";
+            case "L": return "Index finger points up · thumb points sideways · other fingers curl · Makes an L shape";
+            case "M": return "Three fingers (index, middle, ring) fold down over the thumb · No motion";
+            case "N": return "Two fingers (index, middle) fold down over the thumb · No motion";
+            case "O": return "All fingers and thumb curve to touch at tips, forming an O · No motion";
+            case "P": return "Like K but rotated downward — index and middle point down · thumb out · No motion";
+            case "Q": return "Like G but rotated downward — index and thumb point down · No motion";
+            case "R": return "Index and middle fingers cross over each other and point up · No motion";
+            case "S": return "Make a fist · thumb wraps over and across the top of all fingers · No motion";
+            case "T": return "Make a fist · push thumb up between the index and middle fingers · No motion";
+            case "U": return "Index and middle fingers point up and are pressed together · No motion";
+            case "V": return "Index and middle fingers point up and spread apart · Like a peace sign";
+            case "W": return "Index, middle, and ring fingers spread and point up · thumb holds pinky · No motion";
+            case "X": return "Index finger bends into a hook (like a claw) · other fingers curl · No motion";
+            case "Y": return "Thumb and pinky extend out · other fingers curl · Like 'hang loose' or 'call me'";
+            case "Z": return "Index finger points out · trace a Z shape in the air: right, diagonal left, then right";
             default:  return sign;
         }
     }
