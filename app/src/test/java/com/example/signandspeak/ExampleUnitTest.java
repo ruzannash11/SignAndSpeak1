@@ -1,4 +1,4 @@
-package com.example.SignAndSpeak;
+package com.example.signandspeak;
 
 import org.junit.Test;
 

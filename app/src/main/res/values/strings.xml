@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">ASL Translator</string>
+    <string name="app_name">SignAndSpeak</string>
     <string name="back">← Back</string>
     <string name="pause">⏸  Pause</string>
     <string name="resume">▶  Resume</string>

@@ -1,4 +1,4 @@
-package com.example.SignAndSpeak;
+package com.example.signandspeak;
 
 import com.google.mediapipe.tasks.components.containers.NormalizedLandmark;
 import java.util.List;

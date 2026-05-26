@@ -1,4 +1,4 @@
-package com.example.SignAndSpeak;
+package com.example.signandspeak;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
