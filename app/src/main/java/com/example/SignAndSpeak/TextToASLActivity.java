@@ -1,4 +1,4 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
@@ -17,7 +17,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -25,7 +24,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class TextToASLActivity extends AppCompatActivity {
+public class TextToASLActivity extends BaseActivity {
 
     private EditText etInputText;
     private Button btnTranslate, btnPlay, btnPause, btnClear, btnBack, btnVoiceInput;

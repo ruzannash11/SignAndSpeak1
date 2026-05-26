@@ -2,13 +2,11 @@ plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
 }
-
 android {
-    namespace = "com.example.menu1"
+    namespace = "com.example.SignAndSpeak"
     compileSdk = 34
-
     defaultConfig {
-        applicationId = "com.example.menu1"
+        applicationId = "com.example.SignAndSpeak"
         minSdk = 26
         targetSdk = 34
         versionCode = 1

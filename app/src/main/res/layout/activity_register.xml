@@ -26,7 +26,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Join Us"
+            android:text="@string/join_us"
             android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF" />
@@ -34,7 +34,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Create your free account"
+            android:text="@string/create_free_account"
             android:textSize="13sp"
             android:textColor="#CCE0D4FF"
             android:layout_marginTop="4dp" />
@@ -61,7 +61,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Create Account"
+                android:text="@string/create_account"
                 android:textSize="26sp"
                 android:textStyle="bold"
                 android:textColor="#1A1726"
@@ -71,7 +71,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="FULL NAME"
+                android:text="@string/label_full_name"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="#7B52AB"
@@ -83,7 +83,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:background="@drawable/input_field_bg"
-                android:hint="Your full name"
+                android:hint="@string/hint_full_name"
                 android:inputType="textPersonName"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -96,7 +96,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="EMAIL"
+                android:text="@string/label_email"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="#7B52AB"
@@ -108,7 +108,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:background="@drawable/input_field_bg"
-                android:hint="your@email.com"
+                android:hint="@string/hint_email_short"
                 android:inputType="textEmailAddress"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -121,7 +121,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PASSWORD"
+                android:text="@string/label_password"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="#7B52AB"
@@ -133,7 +133,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:background="@drawable/input_field_bg"
-                android:hint="Minimum 6 characters"
+                android:hint="@string/hint_password_min"
                 android:inputType="textPassword"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -146,7 +146,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="DATE OF BIRTH"
+                android:text="@string/label_dob"
                 android:textSize="11sp"
                 android:textStyle="bold"
                 android:textColor="#7B52AB"
@@ -158,7 +158,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="54dp"
                 android:background="@drawable/input_field_bg"
-                android:hint="DD/MM/YYYY"
+                android:hint="@string/hint_dob"
                 android:inputType="number"
                 android:paddingStart="18dp"
                 android:paddingEnd="18dp"
@@ -172,7 +172,7 @@
                 android:id="@+id/btnRegister"
                 android:layout_width="match_parent"
                 android:layout_height="58dp"
-                android:text="Create Account"
+                android:text="@string/create_account"
                 android:textSize="17sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"
@@ -191,7 +191,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Already have an account?  "
+                    android:text="@string/already_have_account"
                     android:textColor="#6B6080"
                     android:textSize="14sp" />
 
@@ -199,7 +199,7 @@
                     android:id="@+id/tvAlreadyHaveAccount"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Login"
+                    android:text="@string/login_link"
                     android:textColor="#7B52AB"
                     android:textSize="14sp"
                     android:textStyle="bold"

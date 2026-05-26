@@ -1,21 +1,119 @@
 <resources>
     <string name="app_name">ASL Translator</string>
-    <string name="back">Back</string>
-    <string name="pause">Pause</string>
-    <string name="resume">Resume</string>
-    <string name="switch_camera">Switch</string>
+    <string name="back">← Back</string>
+    <string name="pause">⏸  Pause</string>
+    <string name="resume">▶  Resume</string>
+    <string name="switch_camera">🔄  Flip Camera</string>
     <string name="question_mark">?</string>
-    <string name="waiting_for_hand">Waiting for hand...</string>
+    <string name="waiting_for_hand">Waiting for hand…</string>
     <string name="asl_instruction">Show an ASL letter to the camera</string>
-
     <string name="text_to_asl">Text to ASL</string>
     <string name="translate">Translate</string>
     <string name="animate">Animate</string>
     <string name="clear_all">Clear All</string>
     <string name="asl_sequence">ASL Sequence</string>
 
+    <!-- Camera screen -->
+    <string name="camera_title">ASL Camera</string>
+    <string name="speak_text">🔊  Speak Text</string>
+    <string name="auto_speak_on">Auto-Speak: ON</string>
+    <string name="auto_speak_off">Auto-Speak: OFF</string>
+    <string name="mode_letters">🔤 Letters only</string>
+    <string name="mode_words">💬 Letters + Words</string>
+
+    <!-- Learn ASL screen -->
+    <string name="learn_asl_title">Learn ASL</string>
+    <string name="learn_tap_hint">Tap any letter or word to see the hand shape and how to sign it</string>
+    <string name="section_alphabet">ALPHABET</string>
+    <string name="section_words">COMMON SIGNS</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="dark_mode">Dark Mode</string>
+    <string name="language">Language</string>
+    <string name="logout">Log Out</string>
+
     <string-array name="languages">
         <item>English</item>
         <item>Русский</item>
     </string-array>
+
+    <!-- Dashboard -->
+    <string name="welcome">Welcome!</string>
+    <string name="what_to_do">What would you like to do?</string>
+    <string name="card_asl_camera">ASL Camera</string>
+    <string name="card_asl_camera_sub">Real-time hand sign detection</string>
+    <string name="card_text_asl">Text / Voice to ASL</string>
+    <string name="card_text_asl_sub">Type or speak to see signs</string>
+    <string name="card_learn_asl_sub">Alphabet, words and phrases</string>
+    <string name="stat_asl_letters">ASL Letters</string>
+    <string name="stat_hand_detection">Hand Detection</string>
+
+    <!-- Settings drawer -->
+    <string name="customize_experience">Customize your experience</string>
+    <string name="section_appearance">APPEARANCE</string>
+    <string name="dark_mode_item">🌙  Dark Mode</string>
+    <string name="section_language">LANGUAGE</string>
+    <string name="app_language_item">🌐  App Language</string>
+    <string name="section_about">ABOUT</string>
+    <string name="about_app_title">🤟  ASL Translator</string>
+    <string name="about_version">Version 1.0.0</string>
+    <string name="about_description">Real-time American Sign Language translation using AI-powered hand tracking.</string>
+    <string name="sign_out">Sign Out</string>
+
+    <!-- Text to ASL screen -->
+    <string name="tap_char_hint">Tap character to step through signs</string>
+    <string name="now_showing">NOW SHOWING</string>
+    <string name="type_translate_placeholder">Type text above, then tap Translate →</string>
+    <string name="input_hint_dark">Type a word or phrase (e.g., HELLO WORLD)…</string>
+    <string name="try_words_tip">Try words: HELLO · THANK YOU · PLEASE · YES · NO · HELP · I LOVE YOU\nOr tap ⌨ below to compose sign-by-sign · ▶ Play to animate, ⏸ Pause, ✕ Clear</string>
+    <string name="btn_play">▶ Play</string>
+    <string name="btn_pause_short">⏸ Pause</string>
+    <string name="btn_clear">✕ Clear</string>
+    <string name="btn_speak">🔊 Speak</string>
+    <string name="btn_tap_letters">⌨ Tap Letters</string>
+    <string name="tap_compose_placeholder">Tap letters or words below…</string>
+    <string name="tap_play_hint">Tap ▶ Play to animate all  ·  Tap the character above to step through</string>
+
+    <!-- Login screen -->
+    <string name="welcome_back">Welcome Back</string>
+    <string name="sign_in_subtitle">Sign in to continue</string>
+    <string name="login_heading">Login</string>
+    <string name="label_email">EMAIL</string>
+    <string name="hint_email">Enter your email</string>
+    <string name="label_password">PASSWORD</string>
+    <string name="hint_password">Enter your password</string>
+    <string name="remember_me">Remember me</string>
+    <string name="forgot_password">Forgot password?</string>
+    <string name="new_to_app_prefix">New to ASL Translator?  </string>
+    <string name="sign_up">Sign Up</string>
+
+    <!-- Register screen -->
+    <string name="join_us">Join Us</string>
+    <string name="create_free_account">Create your free account</string>
+    <string name="create_account">Create Account</string>
+    <string name="label_full_name">FULL NAME</string>
+    <string name="hint_full_name">Your full name</string>
+    <string name="hint_email_short">your@email.com</string>
+    <string name="hint_password_min">Minimum 6 characters</string>
+    <string name="label_dob">DATE OF BIRTH</string>
+    <string name="hint_dob">DD/MM/YYYY</string>
+    <string name="already_have_account">Already have an account?  </string>
+    <string name="login_link">Login</string>
+
+    <!-- Forgot password screen -->
+    <string name="reset_password_title">Reset Password</string>
+    <string name="reset_password_subtitle">We\'ll send you a reset link</string>
+    <string name="forgot_password_heading">Forgot Password?</string>
+    <string name="forgot_password_body">Enter the email address linked to your account and we\'ll send you a reset link.</string>
+    <string name="label_email_address">EMAIL ADDRESS</string>
+    <string name="btn_send_reset">Send Reset Link</string>
+    <string name="back_to_login">← Back to Login</string>
+
+    <!-- Settings activity -->
+    <string name="label_appearance">Appearance</string>
+    <string name="select_language_label">🌐 Select Language</string>
+    <string name="label_about">About</string>
+    <string name="about_app_title_settings">📱 ASL Translator</string>
+    <string name="btn_logout">🚪 Logout</string>
 </resources>

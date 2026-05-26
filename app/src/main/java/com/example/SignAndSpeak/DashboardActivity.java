@@ -1,4 +1,4 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,14 +10,15 @@ import android.widget.ImageButton;
 import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
+
+import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.SwitchCompat;
 import androidx.cardview.widget.CardView;
 import androidx.drawerlayout.widget.DrawerLayout;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
-public class DashboardActivity extends AppCompatActivity {
+public class DashboardActivity extends BaseActivity {
 
     private CardView btnOpenCamera, btnTextToASL, btnLearnASL;
     private ImageButton btnOpenSettings;
@@ -91,8 +92,9 @@ public class DashboardActivity extends AppCompatActivity {
         switchDarkMode.setChecked(isDarkMode);
         switchDarkMode.setOnCheckedChangeListener((btn, isChecked) -> {
             settingsPrefs.edit().putBoolean("DarkMode", isChecked).apply();
-            Toast.makeText(this, "Dark mode " + (isChecked ? "on" : "off") +
-                    " — restart to apply", Toast.LENGTH_SHORT).show();
+            AppCompatDelegate.setDefaultNightMode(
+                    isChecked ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+            recreate();
         });
 
         ArrayAdapter<CharSequence> adapter = ArrayAdapter.createFromResource(
@@ -104,9 +106,14 @@ public class DashboardActivity extends AppCompatActivity {
         spinnerLanguage.setSelection(lang.equals("en") ? 0 : 1);
 
         spinnerLanguage.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            private boolean firstCall = true;
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                settingsPrefs.edit().putString("Language", position == 0 ? "en" : "ru").apply();
+                if (firstCall) { firstCall = false; return; } // skip initial trigger
+                String newLang = position == 0 ? "en" : "ru";
+                settingsPrefs.edit().putString("Language", newLang).apply();
+                LocaleHelper.setLocale(DashboardActivity.this, newLang);
+                recreate();
             }
             @Override public void onNothingSelected(AdapterView<?> parent) {}
         });

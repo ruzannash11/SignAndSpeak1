@@ -12,29 +12,27 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
-    <!-- Top bar: Back + AutoSpeak -->
+    <!-- ── Top bar: Back · · · AutoSpeak ── -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="56dp"
         android:orientation="horizontal"
         android:layout_gravity="top"
         android:gravity="center_vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:paddingTop="14dp"
-        android:paddingBottom="10dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
 
         <Button
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="← Back"
-            android:textSize="13sp"
+            android:layout_height="36dp"
+            android:text="@string/back"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
             android:background="@drawable/pill_bg_dark"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:stateListAnimator="@null" />
 
         <View android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
@@ -42,65 +40,77 @@
         <Button
             android:id="@+id/btnAutoSpeak"
             android:layout_width="wrap_content"
-            android:layout_height="40dp"
-            android:text="Auto-Speak: ON"
-            android:textSize="12sp"
+            android:layout_height="36dp"
+            android:text="@string/auto_speak_on"
+            android:textSize="11sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
             android:background="@drawable/pill_bg_green"
-            android:paddingStart="14dp"
-            android:paddingEnd="14dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
             android:stateListAnimator="@null" />
 
     </LinearLayout>
 
-    <!-- Detection result + hold progress (top center) -->
+    <!-- ── Detection result card (top-center, compact) ── -->
     <LinearLayout
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="top|center_horizontal"
-        android:layout_marginTop="72dp"
+        android:layout_marginTop="60dp"
         android:orientation="vertical"
-        android:gravity="center_horizontal">
+        android:gravity="center_horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
 
         <androidx.cardview.widget.CardView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="20dp"
-            app:cardElevation="12dp"
-            app:cardBackgroundColor="#DD0D1117">
+            app:cardCornerRadius="16dp"
+            app:cardElevation="8dp"
+            app:cardBackgroundColor="#CC0D1117">
 
-            <!-- Main sign label + subtitle -->
             <LinearLayout
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:gravity="center"
-                android:minWidth="220dp"
-                android:paddingStart="28dp"
-                android:paddingEnd="28dp"
-                android:paddingTop="14dp"
-                android:paddingBottom="12dp">
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:paddingStart="16dp"
+                android:paddingEnd="16dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="8dp">
 
+                <!-- Current detected sign — large, prominent -->
                 <TextView
                     android:id="@+id/tvResult"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ASL Camera"
-                    android:textSize="22sp"
+                    android:text="@string/camera_title"
+                    android:textSize="26sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"
+                    android:minWidth="52dp"
                     android:gravity="center" />
 
+                <!-- Vertical divider -->
+                <View
+                    android:layout_width="1dp"
+                    android:layout_height="32dp"
+                    android:background="#33FFFFFF"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp" />
+
+                <!-- Subtitle hint -->
                 <TextView
                     android:id="@+id/tvResultSub"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:text="Show your hand to start"
                     android:textSize="11sp"
                     android:textColor="#99FFFFFF"
-                    android:gravity="center"
-                    android:layout_marginTop="4dp" />
+                    android:maxLines="2"
+                    android:lineSpacingMultiplier="1.2" />
 
             </LinearLayout>
 
@@ -110,47 +120,48 @@
         <ProgressBar
             android:id="@+id/progressConfirm"
             style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="240dp"
-            android:layout_height="8dp"
-            android:layout_marginTop="12dp"
+            android:layout_width="match_parent"
+            android:layout_height="6dp"
+            android:layout_marginTop="6dp"
             android:max="100"
             android:progress="0"
             android:progressTint="#4CAF50"
-            android:progressBackgroundTint="#33FFFFFF" />
+            android:progressBackgroundTint="#22FFFFFF" />
 
-        <!-- State-aware tip: guides user through each step -->
+        <!-- State tip: one line, sits just below the progress bar -->
         <TextView
             android:id="@+id/tvHoldTip"
-            android:layout_width="260dp"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Point your hand at the camera"
-            android:textSize="13sp"
-            android:textColor="#BBFFFFFF"
+            android:textSize="12sp"
+            android:textColor="#AAFFFFFF"
             android:gravity="center"
-            android:minHeight="44dp"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:layout_marginTop="4dp" />
+            android:paddingTop="4dp"
+            android:paddingBottom="2dp"
+            android:maxLines="1"
+            android:ellipsize="end" />
 
     </LinearLayout>
 
-    <!-- Accumulated translated text + AI suggestions (floats above bottom panel) -->
+    <!-- ── Accumulated text + suggestion chips (floats just above the panel) ── -->
+    <!-- Bottom panel is 120dp tall, give 8dp gap → marginBottom 128dp -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:layout_marginBottom="168dp"
+        android:layout_marginBottom="128dp"
         android:orientation="vertical"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp">
 
-        <!-- Word suggestion chips (shown while spelling) -->
+        <!-- Word-completion chips -->
         <HorizontalScrollView
             android:id="@+id/suggestionScrollView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none"
-            android:layout_marginBottom="6dp"
+            android:layout_marginBottom="4dp"
             android:visibility="gone">
 
             <LinearLayout
@@ -167,57 +178,58 @@
         <androidx.cardview.widget.CardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:cardCornerRadius="18dp"
-            app:cardBackgroundColor="#CC0D1117"
-            app:cardElevation="10dp">
+            app:cardCornerRadius="14dp"
+            app:cardBackgroundColor="#DD0D1117"
+            app:cardElevation="8dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingStart="16dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="12dp"
-                android:paddingBottom="12dp">
+                android:paddingStart="14dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
 
+                <!-- Built text — scrolls right-to-left as it grows -->
                 <TextView
                     android:id="@+id/tvAccumulated"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text=""
-                    android:textSize="22sp"
+                    android:textSize="20sp"
                     android:textStyle="bold"
                     android:textColor="#FFFFFF"
-                    android:letterSpacing="0.05"
+                    android:letterSpacing="0.04"
                     android:ellipsize="start"
-                    android:singleLine="true" />
+                    android:singleLine="true"
+                    android:visibility="gone" />
 
+                <!-- Placeholder shown when buffer is empty -->
                 <TextView
                     android:id="@+id/tvAccumulatedHint"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="Hold a sign still ~1 sec to add it here\n⌫ undo last  ·  long-press ⌫ clears all  ·  tap a chip to complete a word"
-                    android:textSize="11sp"
-                    android:textColor="#556080"
-                    android:fontFamily="sans-serif-light"
+                    android:text="Hold a sign ~1 sec → text appears here\n⌫ undo  ·  long-press ⌫ clears all"
+                    android:textSize="10sp"
+                    android:textColor="#445570"
                     android:maxLines="2"
-                    android:lineSpacingMultiplier="1.25"
+                    android:lineSpacingMultiplier="1.2"
                     android:visibility="visible" />
 
-                <!-- ⌫ deletes only the last signed gesture; long-press clears all -->
                 <Button
                     android:id="@+id/btnClearText"
-                    android:layout_width="38dp"
-                    android:layout_height="38dp"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
                     android:text="⌫"
                     android:textSize="14sp"
                     android:textColor="#FFFFFF"
                     android:background="@drawable/pill_bg_dark"
                     android:padding="0dp"
-                    android:layout_marginStart="8dp"
+                    android:layout_marginStart="6dp"
                     android:stateListAnimator="@null" />
 
             </LinearLayout>
@@ -226,72 +238,76 @@
 
     </LinearLayout>
 
-    <!-- Bottom control panel -->
+    <!-- ── Bottom control panel (compact, ~120dp) ── -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
         android:orientation="vertical"
         android:background="@drawable/camera_panel_bg"
-        android:paddingStart="18dp"
-        android:paddingEnd="18dp"
-        android:paddingTop="18dp"
-        android:paddingBottom="18dp">
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
 
+        <!-- Row 1: Speak (full width) -->
         <Button
             android:id="@+id/btnSpeak"
             android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:text="🔊  Speak Text"
-            android:textSize="15sp"
+            android:layout_height="44dp"
+            android:text="@string/speak_text"
+            android:textSize="14sp"
             android:textStyle="bold"
             android:textColor="#FFFFFF"
             android:background="@drawable/btn_gradient_primary"
             android:stateListAnimator="@null"
-            android:layout_marginBottom="12dp" />
+            android:layout_marginBottom="8dp" />
 
+        <!-- Row 2: Pause · Mode · Flip (equal thirds) -->
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="42dp"
             android:orientation="horizontal">
 
             <Button
                 android:id="@+id/btnToggleCamera"
                 android:layout_width="0dp"
-                android:layout_height="46dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:text="⏸  Pause"
-                android:textSize="13sp"
+                android:text="@string/pause"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:backgroundTint="#CC334155"
                 android:textColor="#FFFFFF"
-                android:layout_marginEnd="8dp"
+                android:layout_marginEnd="4dp"
+                android:stateListAnimator="@null" />
+
+            <Button
+                android:id="@+id/btnModeToggle"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:text="@string/mode_words"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:textColor="#FFFFFF"
+                android:backgroundTint="#CC334155"
+                android:layout_marginEnd="4dp"
                 android:stateListAnimator="@null" />
 
             <Button
                 android:id="@+id/btnSwitchCamera"
                 android:layout_width="0dp"
-                android:layout_height="46dp"
+                android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:text="🔄  Flip Camera"
-                android:textSize="13sp"
+                android:text="@string/switch_camera"
+                android:textSize="12sp"
                 android:textStyle="bold"
                 android:backgroundTint="#CC334155"
                 android:textColor="#FFFFFF"
-                android:layout_marginStart="8dp"
                 android:stateListAnimator="@null" />
 
         </LinearLayout>
-
-        <!-- Workflow guide: always visible, explains the 4-step process -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="① Frame hand  →  ② Hold 1 sec  →  ③ Text builds  →  ④ Tap Speak"
-            android:textSize="10sp"
-            android:textColor="#55FFFFFF"
-            android:gravity="center"
-            android:paddingTop="10dp" />
 
     </LinearLayout>
 

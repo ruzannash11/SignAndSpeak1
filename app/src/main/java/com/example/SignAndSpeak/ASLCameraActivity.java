@@ -1,7 +1,6 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.camera.core.CameraSelector;
 import androidx.camera.core.ImageAnalysis;
 import androidx.camera.core.ImageProxy;
@@ -49,7 +48,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class ASLCameraActivity extends AppCompatActivity {
+public class ASLCameraActivity extends BaseActivity {
 
     private static final int REQUEST_CAMERA_PERMISSION = 200;
     private static final String TAG = "ASLCameraActivity";
@@ -59,11 +58,12 @@ public class ASLCameraActivity extends AppCompatActivity {
     private PreviewView previewView;
     private TextView tvResult, tvResultSub, tvHoldTip, tvAccumulated, tvAccumulatedHint;
     private ProgressBar progressConfirm;
-    private Button btnToggleCamera, btnSwitchCamera, btnBack, btnSpeak, btnAutoSpeak, btnClearText;
+    private Button btnToggleCamera, btnSwitchCamera, btnBack, btnSpeak, btnAutoSpeak, btnClearText, btnModeToggle;
 
     private HandLandmarker handLandmarker;
     private boolean detectionRunning = true;
     private boolean autoSpeakEnabled = true;
+    private boolean modeLettersOnly = false; // false = Letters+Words, true = Letters only
     private int cameraFacing = CameraSelector.LENS_FACING_FRONT;
     private String lastDetectedText = "";
     private String lastSpokenText = "";
@@ -135,6 +135,7 @@ public class ASLCameraActivity extends AppCompatActivity {
         btnSpeak           = findViewById(R.id.btnSpeak);
         btnAutoSpeak       = findViewById(R.id.btnAutoSpeak);
         btnClearText       = findViewById(R.id.btnClearText);
+        btnModeToggle      = findViewById(R.id.btnModeToggle);
         suggestionScrollView  = findViewById(R.id.suggestionScrollView);
         suggestionChipsLayout = findViewById(R.id.suggestionChipsLayout);
 
@@ -186,6 +187,23 @@ public class ASLCameraActivity extends AppCompatActivity {
         btnClearText.setOnClickListener(v -> deleteLastGesture());
         btnClearText.setOnLongClickListener(v -> { clearAll(); return true; });
         btnBack.setOnClickListener(v -> finish());
+        btnModeToggle.setOnClickListener(v -> {
+            modeLettersOnly = !modeLettersOnly;
+            btnModeToggle.setText(modeLettersOnly
+                    ? getString(R.string.mode_letters)
+                    : getString(R.string.mode_words));
+            btnModeToggle.setBackgroundTintList(
+                    android.content.res.ColorStateList.valueOf(
+                            modeLettersOnly ? 0xCC7B52AB : 0xCC334155));
+            // Clear buffered text and reset when mode changes mid-session
+            holdingSign    = "";
+            holdFrameCount = 0;
+            justConfirmed  = false;
+            progressConfirm.setProgress(0);
+            tvHoldTip.setText(modeLettersOnly
+                    ? "Letters mode: only A–Z letters are recognized"
+                    : "Letters + Words mode: recognizes A–Z and words like HELLO");
+        });
     }
 
     @Override
@@ -239,6 +257,11 @@ public class ASLCameraActivity extends AppCompatActivity {
             }
 
             lastDetectedText = detected;
+
+            // In letters-only mode, reject any result longer than 1 character
+            if (modeLettersOnly && detected.length() > 1 && !detected.equals("No hand detected")) {
+                detected = "?";
+            }
 
             boolean isValid = !detected.isEmpty()
                     && !detected.equals("?")

@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "PowerShell(Get-ChildItem -Path \"C:\\\\Users\\\\R.Sh\\\\AndroidStudioProjects\\\\menu1\" -Recurse -Directory | Where-Object {$_.Name -eq 'src' -or $_.Name -eq 'main' -or $_.Name -eq 'java' -or $_.Name -eq 'res'} | Select-Object -ExpandProperty FullName | Sort-Object)",
-      "Bash(gradlew.bat assembleDebug)"
+      "Bash(gradlew.bat assembleDebug)",
+      "Bash(./gradlew assembleDebug)"
     ]
   }
 }

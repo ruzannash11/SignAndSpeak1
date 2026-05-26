@@ -1,4 +1,4 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import android.content.ClipData;
 import android.content.ClipboardManager;
@@ -8,9 +8,8 @@ import android.os.Bundle;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.Toast;
-import androidx.appcompat.app.AppCompatActivity;
 
-public class TranslationActivity extends AppCompatActivity {
+public class TranslationActivity extends BaseActivity {
 
     private TextView tvTranslation, tvWordDetected;
     private Button btnCopy, btnShare, btnBack;

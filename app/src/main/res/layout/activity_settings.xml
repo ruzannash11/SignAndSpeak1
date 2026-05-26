@@ -16,7 +16,7 @@
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="← Back"
+            android:text="@string/back"
             android:background="@android:color/transparent"
             android:textColor="#FFFFFF"
             android:textSize="16sp"/>
@@ -36,7 +36,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Appearance"
+                android:text="@string/label_appearance"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#FF7070"
@@ -61,7 +61,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="🌙 Dark Mode"
+                        android:text="@string/dark_mode_item"
                         android:textSize="16sp"/>
 
                     <androidx.appcompat.widget.SwitchCompat
@@ -76,7 +76,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Language"
+                android:text="@string/language"
                 android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="#FF7070"
@@ -99,7 +99,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="🌐 Select Language"
+                        android:text="@string/select_language_label"
                         android:textSize="14sp"
                         android:layout_marginBottom="8dp"/>
 

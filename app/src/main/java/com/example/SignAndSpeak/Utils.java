@@ -1,4 +1,4 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;

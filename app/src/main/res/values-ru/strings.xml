@@ -1,15 +1,119 @@
 <resources>
-    <string name="app_name">ASL Перевод</string>
-    <string name="back">Назад</string>
-    <string name="pause">Пауза</string>
-    <string name="resume">Продолжить</string>
-    <string name="switch_camera">Сменить</string>
+    <string name="app_name">ASL Переводчик</string>
+    <string name="back">← Назад</string>
+    <string name="pause">⏸  Пауза</string>
+    <string name="resume">▶  Продолжить</string>
+    <string name="switch_camera">🔄  Камера</string>
     <string name="question_mark">?</string>
-    <string name="waiting_for_hand">Ожидание руки...</string>
+    <string name="waiting_for_hand">Ожидание руки…</string>
     <string name="asl_instruction">Покажите букву ASL камере</string>
+    <string name="text_to_asl">Текст → ASL</string>
+    <string name="translate">Перевести</string>
+    <string name="animate">Анимировать</string>
+    <string name="clear_all">Очистить</string>
+    <string name="asl_sequence">ASL Последовательность</string>
+
+    <!-- Camera screen -->
+    <string name="camera_title">ASL Камера</string>
+    <string name="speak_text">🔊  Озвучить</string>
+    <string name="auto_speak_on">Авто-звук: ВКЛ</string>
+    <string name="auto_speak_off">Авто-звук: ВЫКЛ</string>
+    <string name="mode_letters">🔤 Только буквы</string>
+    <string name="mode_words">💬 Буквы + Слова</string>
+
+    <!-- Learn ASL screen -->
+    <string name="learn_asl_title">Учить ASL</string>
+    <string name="learn_tap_hint">Нажмите на букву или слово, чтобы увидеть жест</string>
+    <string name="section_alphabet">АЛФАВИТ</string>
+    <string name="section_words">ОБЩИЕ ЗНАКИ</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Настройки</string>
+    <string name="dark_mode">Тёмная тема</string>
+    <string name="language">Язык</string>
+    <string name="logout">Выйти</string>
 
     <string-array name="languages">
         <item>English</item>
         <item>Русский</item>
     </string-array>
+
+    <!-- Dashboard -->
+    <string name="welcome">Добро пожаловать!</string>
+    <string name="what_to_do">Что вы хотите сделать?</string>
+    <string name="card_asl_camera">ASL Камера</string>
+    <string name="card_asl_camera_sub">Распознавание жестов в реальном времени</string>
+    <string name="card_text_asl">Текст / Голос → ASL</string>
+    <string name="card_text_asl_sub">Введите или скажите, чтобы увидеть жесты</string>
+    <string name="card_learn_asl_sub">Алфавит, слова и фразы</string>
+    <string name="stat_asl_letters">Буквы ASL</string>
+    <string name="stat_hand_detection">Распознавание руки</string>
+
+    <!-- Settings drawer -->
+    <string name="customize_experience">Настройте приложение</string>
+    <string name="section_appearance">ВНЕШНИЙ ВИД</string>
+    <string name="dark_mode_item">🌙  Тёмная тема</string>
+    <string name="section_language">ЯЗЫК</string>
+    <string name="app_language_item">🌐  Язык приложения</string>
+    <string name="section_about">О ПРОГРАММЕ</string>
+    <string name="about_app_title">🤟  ASL Переводчик</string>
+    <string name="about_version">Версия 1.0.0</string>
+    <string name="about_description">Перевод американского жестового языка в реальном времени с помощью ИИ.</string>
+    <string name="sign_out">Выйти</string>
+
+    <!-- Text to ASL screen -->
+    <string name="tap_char_hint">Нажмите на символ для пошагового показа</string>
+    <string name="now_showing">СЕЙЧАС</string>
+    <string name="type_translate_placeholder">Введите текст выше и нажмите Перевести →</string>
+    <string name="input_hint_dark">Введите слово или фразу (например, HELLO WORLD)…</string>
+    <string name="try_words_tip">Попробуйте: HELLO · THANK YOU · PLEASE · YES · NO · HELP · I LOVE YOU\nНажмите ⌨ для пошагового ввода · ▶ Анимировать, ⏸ Пауза, ✕ Очистить</string>
+    <string name="btn_play">▶ Играть</string>
+    <string name="btn_pause_short">⏸ Пауза</string>
+    <string name="btn_clear">✕ Очистить</string>
+    <string name="btn_speak">🔊 Озвучить</string>
+    <string name="btn_tap_letters">⌨ Буквы</string>
+    <string name="tap_compose_placeholder">Нажимайте буквы или слова…</string>
+    <string name="tap_play_hint">Нажмите ▶ для анимации  ·  Нажмите символ выше для пошагового показа</string>
+
+    <!-- Login screen -->
+    <string name="welcome_back">Добро пожаловать</string>
+    <string name="sign_in_subtitle">Войдите для продолжения</string>
+    <string name="login_heading">Вход</string>
+    <string name="label_email">ПОЧТА</string>
+    <string name="hint_email">Введите email</string>
+    <string name="label_password">ПАРОЛЬ</string>
+    <string name="hint_password">Введите пароль</string>
+    <string name="remember_me">Запомнить меня</string>
+    <string name="forgot_password">Забыли пароль?</string>
+    <string name="new_to_app_prefix">Новый пользователь?  </string>
+    <string name="sign_up">Зарегистрироваться</string>
+
+    <!-- Register screen -->
+    <string name="join_us">Присоединяйтесь</string>
+    <string name="create_free_account">Создайте бесплатный аккаунт</string>
+    <string name="create_account">Создать аккаунт</string>
+    <string name="label_full_name">ИМЯ</string>
+    <string name="hint_full_name">Ваше полное имя</string>
+    <string name="hint_email_short">your@email.com</string>
+    <string name="hint_password_min">Минимум 6 символов</string>
+    <string name="label_dob">ДАТА РОЖДЕНИЯ</string>
+    <string name="hint_dob">ДД/ММ/ГГГГ</string>
+    <string name="already_have_account">Уже есть аккаунт?  </string>
+    <string name="login_link">Войти</string>
+
+    <!-- Forgot password screen -->
+    <string name="reset_password_title">Сброс пароля</string>
+    <string name="reset_password_subtitle">Пришлём ссылку для сброса</string>
+    <string name="forgot_password_heading">Забыли пароль?</string>
+    <string name="forgot_password_body">Введите email, привязанный к вашему аккаунту, и мы пришлём ссылку для сброса пароля.</string>
+    <string name="label_email_address">АДРЕС ПОЧТЫ</string>
+    <string name="btn_send_reset">Отправить ссылку</string>
+    <string name="back_to_login">← К входу</string>
+
+    <!-- Settings activity -->
+    <string name="label_appearance">Внешний вид</string>
+    <string name="select_language_label">🌐 Выберите язык</string>
+    <string name="label_about">О программе</string>
+    <string name="about_app_title_settings">📱 ASL Переводчик</string>
+    <string name="btn_logout">🚪 Выйти</string>
 </resources>

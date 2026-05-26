@@ -11,7 +11,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:background="#F5F0FF">
+        android:background="@color/bg_page">
 
         <!-- ── Gradient Header ── -->
         <RelativeLayout
@@ -50,7 +50,7 @@
                         android:id="@+id/tvWelcome"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Welcome!"
+                        android:text="@string/welcome"
                         android:textSize="20sp"
                         android:textStyle="bold"
                         android:textColor="#FFFFFF" />
@@ -100,7 +100,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="What would you like to do?"
+                    android:text="@string/what_to_do"
                     android:textSize="15sp"
                     android:textStyle="bold"
                     android:textColor="#6B6080"
@@ -142,7 +142,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="ASL Camera"
+                                android:text="@string/card_asl_camera"
                                 android:textSize="18sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFFFFF" />
@@ -150,7 +150,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Real-time hand sign detection"
+                                android:text="@string/card_asl_camera_sub"
                                 android:textSize="12sp"
                                 android:textColor="#CDFFFFFF"
                                 android:layout_marginTop="3dp" />
@@ -204,7 +204,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Text / Voice to ASL"
+                                android:text="@string/card_text_asl"
                                 android:textSize="18sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFFFFF" />
@@ -212,7 +212,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Type or speak to see signs"
+                                android:text="@string/card_text_asl_sub"
                                 android:textSize="12sp"
                                 android:textColor="#CDFFFFFF"
                                 android:layout_marginTop="3dp" />
@@ -266,7 +266,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Learn ASL"
+                                android:text="@string/learn_asl_title"
                                 android:textSize="18sp"
                                 android:textStyle="bold"
                                 android:textColor="#FFFFFF" />
@@ -274,7 +274,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Alphabet, words and phrases"
+                                android:text="@string/card_learn_asl_sub"
                                 android:textSize="12sp"
                                 android:textColor="#CDFFFFFF"
                                 android:layout_marginTop="3dp" />
@@ -326,7 +326,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="ASL Letters"
+                                android:text="@string/stat_asl_letters"
                                 android:textSize="10sp"
                                 android:textColor="#6B6080"
                                 android:gravity="center" />
@@ -362,7 +362,7 @@
                             <TextView
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
-                                android:text="Hand Detection"
+                                android:text="@string/stat_hand_detection"
                                 android:textSize="10sp"
                                 android:textColor="#6B6080"
                                 android:gravity="center" />
@@ -408,7 +408,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Settings"
+                android:text="@string/settings_title"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF" />
@@ -416,7 +416,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Customize your experience"
+                android:text="@string/customize_experience"
                 android:textSize="11sp"
                 android:textColor="#BBA8DC"
                 android:layout_marginTop="3dp" />
@@ -439,7 +439,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="APPEARANCE"
+                    android:text="@string/section_appearance"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:textColor="#7B52AB"
@@ -465,7 +465,7 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="🌙  Dark Mode"
+                            android:text="@string/dark_mode_item"
                             android:textSize="14sp"
                             android:textColor="#1A1726" />
 
@@ -482,7 +482,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="LANGUAGE"
+                    android:text="@string/section_language"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:textColor="#7B52AB"
@@ -506,7 +506,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🌐  App Language"
+                            android:text="@string/app_language_item"
                             android:textSize="14sp"
                             android:textColor="#1A1726"
                             android:layout_marginBottom="10dp" />
@@ -526,7 +526,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="ABOUT"
+                    android:text="@string/section_about"
                     android:textSize="10sp"
                     android:textStyle="bold"
                     android:textColor="#7B52AB"
@@ -550,7 +550,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="🤟  ASL Translator"
+                            android:text="@string/about_app_title"
                             android:textSize="14sp"
                             android:textStyle="bold"
                             android:textColor="#1A1726"
@@ -559,7 +559,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Version 1.0.0"
+                            android:text="@string/about_version"
                             android:textSize="11sp"
                             android:textColor="#9B93A8"
                             android:layout_marginBottom="6dp" />
@@ -567,7 +567,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Real-time American Sign Language translation using AI-powered hand tracking."
+                            android:text="@string/about_description"
                             android:textSize="12sp"
                             android:textColor="#6B6080"
                             android:lineSpacingMultiplier="1.4" />
@@ -591,7 +591,7 @@
                 android:id="@+id/btnLogout"
                 android:layout_width="match_parent"
                 android:layout_height="52dp"
-                android:text="Sign Out"
+                android:text="@string/sign_out"
                 android:textSize="15sp"
                 android:textStyle="bold"
                 android:textColor="#FFFFFF"

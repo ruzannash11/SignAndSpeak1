@@ -1,4 +1,4 @@
-package com.example.menu1;
+package com.example.SignAndSpeak;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
@@ -38,10 +38,16 @@ public class ASLCharacterView extends View {
     private final Paint shadowP  = aa(new Paint());
     private final Paint labelP   = aa(new Paint());
 
-    private final Paint handGlowP = aa(new Paint()); // spotlight behind signing hand
-    private final Paint motionP   = aa(new Paint()); // motion-path indicator for J, Z, YES, SORRY…
+    // Per-finger colors: thumb, index, middle, ring, pinky
+    private final Paint thumbFP  = aa(new Paint());
+    private final Paint indexFP  = aa(new Paint());
+    private final Paint middleFP = aa(new Paint());
+    private final Paint ringFP   = aa(new Paint());
+    private final Paint pinkyFP  = aa(new Paint());
 
-    // Previously-inline paints (now class fields to avoid per-frame allocation)
+    private final Paint handGlowP = aa(new Paint());
+    private final Paint motionP   = aa(new Paint());
+
     private final Paint strandP     = aa(new Paint());
     private final Paint goldP       = aa(new Paint());
     private final Paint shineP      = aa(new Paint());
@@ -57,19 +63,15 @@ public class ASLCharacterView extends View {
     private final Paint armP        = aa(new Paint());
     private final Paint palmCreaseP = aa(new Paint());
     private final Paint nailOutlineP= aa(new Paint());
-    // Gradient paints — shader rebuilt in onSizeChanged
     private final Paint faceShadowP = aa(new Paint());
     private final Paint irisGP      = aa(new Paint());
-    // Arc-stroke paints for C/O shapes and X hook — stroke width set in onSizeChanged
     private final Paint cArcP       = aa(new Paint());
     private final Paint oArcP       = aa(new Paint());
     private final Paint xHookP      = aa(new Paint());
 
-    // Arm/hand base positions (set in onSizeChanged, never mutated during draw)
     private float lShX, lShY, rShX, rShY;
     private float lElX, lElY, rElX, rElY;
     private float lHaX, lHaY, rHaX, rHaY;
-    // Draw-time right-hand position (wave-offset applied per frame, not stored back)
     private float rHaXDraw, rHaYDraw;
 
     private float waveAng = 0, headTilt = 0, blinkT = 0;
@@ -105,6 +107,13 @@ public class ASLCharacterView extends View {
         handP.setColor(0xFFFFCBA4);    handP.setStyle(Paint.Style.FILL);
         jointP.setColor(0x66C87040);   jointP.setStyle(Paint.Style.STROKE);
         nailP.setColor(0xFFFFE8D6);    nailP.setStyle(Paint.Style.FILL);
+
+        // Per-finger colors (index=blue, middle=green, ring=purple, pinky=red, thumb=orange)
+        thumbFP.setColor(0xFFFF7043);  thumbFP.setStyle(Paint.Style.FILL);
+        indexFP.setColor(0xFF42A5F5);  indexFP.setStyle(Paint.Style.FILL);
+        middleFP.setColor(0xFF66BB6A); middleFP.setStyle(Paint.Style.FILL);
+        ringFP.setColor(0xFFAB47BC);   ringFP.setStyle(Paint.Style.FILL);
+        pinkyFP.setColor(0xFFEF5350);  pinkyFP.setStyle(Paint.Style.FILL);
 
         shadowP.setColor(0x33000000);  shadowP.setStyle(Paint.Style.FILL);
 
@@ -149,7 +158,7 @@ public class ASLCharacterView extends View {
 
         cArcP.setColor(0xFFFFCBA4);  cArcP.setStyle(Paint.Style.STROKE);  cArcP.setStrokeCap(Paint.Cap.ROUND);
         oArcP.setColor(0xFFFFCBA4);  oArcP.setStyle(Paint.Style.STROKE);  oArcP.setStrokeCap(Paint.Cap.ROUND);
-        xHookP.setColor(0xFFFFCBA4); xHookP.setStyle(Paint.Style.STROKE); xHookP.setStrokeCap(Paint.Cap.ROUND);
+        xHookP.setColor(0xFF42A5F5); xHookP.setStyle(Paint.Style.STROKE); xHookP.setStrokeCap(Paint.Cap.ROUND);
 
         handGlowP.setColor(0x1AFFFFFF);
         handGlowP.setStyle(Paint.Style.FILL);
@@ -173,7 +182,6 @@ public class ASLCharacterView extends View {
         blinkAnim.setDuration(110);
         blinkAnim.setRepeatCount(0);
         blinkAnim.addUpdateListener(a -> { blinkT = (float) a.getAnimatedValue(); invalidate(); });
-        // FIX: reset blinkT so eyes re-open after each blink
         blinkAnim.addListener(new AnimatorListenerAdapter() {
             @Override public void onAnimationEnd(Animator animation) {
                 blinkT = 0f;
@@ -191,9 +199,8 @@ public class ASLCharacterView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int ow, int oh) {
         super.onSizeChanged(w, h, ow, oh);
-        // w/560 instead of w/280 prevents the signing hand from going off-screen on tall views
         sc = Math.min(h / 700f, w / 560f);
-        cx = w * 0.46f;  // slightly left so right signing hand sits near view center
+        cx = w * 0.46f;
         cy = h * 0.23f;
 
         lShX = cx -  80*sc; lShY = cy + 148*sc;
@@ -205,7 +212,6 @@ public class ASLCharacterView extends View {
         rHaXDraw = rHaX;
         rHaYDraw  = rHaY;
 
-        // Scale-dependent stroke widths — set once here, not per-frame
         strandP.setStrokeWidth(3.5f * sc);
         noseLinesP.setStrokeWidth(2.5f * sc);
         upperLipP.setStrokeWidth(2f * sc);
@@ -220,7 +226,6 @@ public class ASLCharacterView extends View {
         xHookP.setStrokeWidth(18f * sc);
         motionP.setStrokeWidth(4.5f * sc);
 
-        // Rebuild gradient shaders that depend on layout positions
         float hr = 102 * sc;
         faceShadowP.setShader(new RadialGradient(
                 cx + hr * 0.52f, cy, hr,
@@ -238,7 +243,6 @@ public class ASLCharacterView extends View {
         super.onDraw(canvas);
         float hy = cy + headTilt;
 
-        // Compute animated right-hand position WITHOUT mutating rHaX
         float waveOffset = isAnimating ? waveAng * sc * 0.55f : 0f;
         rHaXDraw = rHaX + waveOffset;
         rHaYDraw  = rHaY;
@@ -298,19 +302,16 @@ public class ASLCharacterView extends View {
     private void drawHead(Canvas canvas, float hy) {
         float hr = 102 * sc;
 
-        // Ears
         canvas.drawCircle(cx - hr + 8*sc, hy + 8*sc,  22*sc, skinP);
         canvas.drawCircle(cx + hr - 8*sc, hy + 8*sc,  22*sc, skinP);
         canvas.drawCircle(cx - hr + 10*sc, hy + 9*sc, 12*sc, skinDkP);
         canvas.drawCircle(cx + hr - 10*sc, hy + 9*sc, 12*sc, skinDkP);
-        // Earrings
         canvas.drawCircle(cx - hr + 10*sc, hy + 28*sc, 5.5f*sc, goldP);
         canvas.drawCircle(cx + hr - 10*sc, hy + 28*sc, 5.5f*sc, goldP);
 
         RectF head = new RectF(cx - hr, hy - hr - 6*sc, cx + hr, hy + hr * 1.05f);
         canvas.drawOval(head, skinP);
 
-        // Rebuild face shadow with current head position
         faceShadowP.setShader(new RadialGradient(
                 cx + hr*0.52f, hy, hr,
                 new int[]{0x00000000, 0x14000000}, null, Shader.TileMode.CLAMP));
@@ -324,7 +325,6 @@ public class ASLCharacterView extends View {
         float eyeOx = 58*sc;
         boolean blinking = blinkT > 0.45f;
 
-        // Eyebrows
         Path lb = new Path();
         lb.moveTo(cx - eyeOx - 26*sc, eyeY - 36*sc);
         lb.quadTo(cx - eyeOx - 2*sc,  eyeY - 48*sc, cx - eyeOx + 22*sc, eyeY - 42*sc);
@@ -363,21 +363,19 @@ public class ASLCharacterView extends View {
             lashP.setStrokeWidth(2f * sc);
             canvas.drawArc(le, 10f, 160f, false, lashP);
             canvas.drawArc(re, 10f, 160f, false, lashP);
-            lashP.setStrokeWidth(4f * sc); // restore
+            lashP.setStrokeWidth(4f * sc);
         } else {
             lashP.setStrokeWidth(5*sc);
             canvas.drawLine(cx - eyeOx - 23*sc, eyeY, cx - eyeOx + 23*sc, eyeY, lashP);
             canvas.drawLine(cx + eyeOx - 23*sc, eyeY, cx + eyeOx + 23*sc, eyeY, lashP);
-            lashP.setStrokeWidth(4f * sc); // restore
+            lashP.setStrokeWidth(4f * sc);
         }
 
-        // Nose
         canvas.drawLine(cx, hy, cx - 9*sc, hy + 22*sc, noseLinesP);
         canvas.drawLine(cx, hy, cx + 9*sc, hy + 22*sc, noseLinesP);
         canvas.drawCircle(cx - 10*sc, hy + 24*sc, 5*sc, nostrilP);
         canvas.drawCircle(cx + 10*sc, hy + 24*sc, 5*sc, nostrilP);
 
-        // Mouth
         Path mouth = new Path();
         mouth.moveTo(cx - 36*sc, hy + 50*sc);
         mouth.quadTo(cx, hy + 80*sc, cx + 36*sc, hy + 50*sc);
@@ -432,7 +430,7 @@ public class ASLCharacterView extends View {
 
         float rEx = rElX + waveOffset * 0.3f;
         canvas.drawLine(rShX, rShY, rEx, rElY, armP);
-        canvas.drawLine(rEx, rElY, rHaXDraw, rHaY, armP); // use draw-position, never mutate rHaX
+        canvas.drawLine(rEx, rElY, rHaXDraw, rHaY, armP);
     }
 
     // ── HANDS ─────────────────────────────────────────────────────────────────
@@ -441,7 +439,6 @@ public class ASLCharacterView extends View {
         palm(canvas, lHaX, lHaY);
         fist(canvas, lHaX, lHaY);
 
-        // Soft spotlight so the signing hand stands out
         canvas.drawCircle(rHaXDraw, rHaYDraw - 40*sc, 90*sc, handGlowP);
         palm(canvas, rHaXDraw, rHaYDraw);
         drawSign(canvas, rHaXDraw, rHaYDraw);
@@ -462,8 +459,11 @@ public class ASLCharacterView extends View {
         canvas.drawLine(x - pw*0.65f, y + 10*sc, x + pw*0.55f, y + 4*sc, palmCreaseP);
     }
 
-    /** Draw a single finger: straight (len > 0) or curled (curled=true). */
-    private void fg(Canvas canvas, float x, float y, float len, boolean curled) {
+    /**
+     * Draw a single finger with the given paint color.
+     * len > 0 → straight finger; curled=true → hooked knuckle shape.
+     */
+    private void fg(Canvas canvas, float x, float y, float len, boolean curled, Paint fgP) {
         float hw = 12 * sc;
         float tw = hw * 0.80f;
 
@@ -473,7 +473,7 @@ public class ASLCharacterView extends View {
             fp.moveTo(x - hw, y); fp.lineTo(x - hw, kY + hw);
             fp.arcTo(new RectF(x - hw, kY - hw, x + hw, kY + hw), 180, 180, false);
             fp.lineTo(x + hw, y); fp.close();
-            canvas.drawPath(fp, handP);
+            canvas.drawPath(fp, fgP);
             canvas.drawLine(x - hw*0.72f, y - 14*sc, x + hw*0.72f, y - 14*sc, jointP);
         } else {
             float total = len * sc;
@@ -485,7 +485,7 @@ public class ASLCharacterView extends View {
             fp.arcTo(new RectF(x - tw, tipY - tw, x + tw, tipY + tw), 180, 180, false);
             fp.lineTo(x + hw, y);
             fp.close();
-            canvas.drawPath(fp, handP);
+            canvas.drawPath(fp, fgP);
 
             float j1 = y - total * 0.38f;
             canvas.drawLine(x - hw*0.82f, j1, x + hw*0.82f, j1, jointP);
@@ -504,8 +504,8 @@ public class ASLCharacterView extends View {
         }
     }
 
-    /** Draw a thumb at angle (angleDeg rotated around its base). */
-    private void th(Canvas canvas, float x, float y, float len, float angleDeg) {
+    /** Draw a thumb at angle (angleDeg rotated around its base) with the given paint. */
+    private void th(Canvas canvas, float x, float y, float len, float angleDeg, Paint fgP) {
         canvas.save();
         canvas.rotate(angleDeg, x, y);
         float hw = 11 * sc, tw = hw * 0.80f, l = len * sc, tipY = y - l;
@@ -514,7 +514,7 @@ public class ASLCharacterView extends View {
         tp.moveTo(x - hw, y); tp.lineTo(x - tw, tipY + tw);
         tp.arcTo(new RectF(x - tw, tipY - tw, x + tw, tipY + tw), 180, 180, false);
         tp.lineTo(x + hw, y); tp.close();
-        canvas.drawPath(tp, handP);
+        canvas.drawPath(tp, fgP);
 
         float j1 = y - l * 0.50f;
         canvas.drawLine(x - hw*0.75f, j1, x + hw*0.75f, j1, jointP);
@@ -530,20 +530,22 @@ public class ASLCharacterView extends View {
 
     // ── HAND SHAPE LIBRARY ────────────────────────────────────────────────────
 
+    // Finger order left-to-right (palm facing viewer): index, middle, ring, pinky; thumb on far left
+
     private void fist(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
-        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
-        th(canvas, x - 40*sc, y - 18*sc, 34, 310f);
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true,  indexFP);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true,  middleFP);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true,  ringFP);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true,  pinkyFP);
+        th(canvas, x - 40*sc, y - 18*sc, 34, 310f, thumbFP);
     }
 
     private void openHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 36*sc, y - 85*sc, 74, false);
-        fg(canvas, x - 14*sc, y - 100*sc, 89, false);
-        fg(canvas, x +  8*sc, y - 104*sc, 93, false);
-        fg(canvas, x + 30*sc, y - 98*sc,  87, false);
-        th(canvas, x - 54*sc, y - 40*sc,  42, 320f);
+        fg(canvas, x - 36*sc, y - 85*sc,  74, false, indexFP);
+        fg(canvas, x - 14*sc, y - 100*sc, 89, false, middleFP);
+        fg(canvas, x +  8*sc, y - 104*sc, 93, false, ringFP);
+        fg(canvas, x + 30*sc, y - 98*sc,  87, false, pinkyFP);
+        th(canvas, x - 54*sc, y - 40*sc,  42, 320f,  thumbFP);
     }
 
     private void cHand(Canvas canvas, float x, float y) {
@@ -551,107 +553,108 @@ public class ASLCharacterView extends View {
     }
 
     private void pointing(Canvas canvas, float x, float y) {
-        fg(canvas, x,         y - 105*sc, 95, false);
-        fg(canvas, x - 22*sc, y - 48*sc,  0, true);
-        fg(canvas, x + 18*sc, y - 48*sc,  0, true);
-        fg(canvas, x + 38*sc, y - 42*sc,  0, true);
-        th(canvas, x - 35*sc, y - 24*sc, 34, 330f);
+        fg(canvas, x,         y - 105*sc, 95, false, indexFP);
+        fg(canvas, x - 22*sc, y - 48*sc,  0, true,  middleFP);
+        fg(canvas, x + 18*sc, y - 48*sc,  0, true,  ringFP);
+        fg(canvas, x + 38*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 35*sc, y - 24*sc, 34, 330f,  thumbFP);
     }
 
     private void lHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 88*sc, 78, false);
-        fg(canvas, x -  6*sc, y - 48*sc,  0, true);
-        fg(canvas, x + 16*sc, y - 46*sc,  0, true);
-        fg(canvas, x + 36*sc, y - 42*sc,  0, true);
-        th(canvas, x - 50*sc, y - 50*sc, 44, 290f);
+        fg(canvas, x - 28*sc, y - 88*sc, 78, false, indexFP);
+        fg(canvas, x -  6*sc, y - 48*sc,  0, true,  middleFP);
+        fg(canvas, x + 16*sc, y - 46*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 50*sc, y - 50*sc, 44, 290f,  thumbFP);
     }
 
     private void vHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 20*sc, y - 98*sc, 88, false);
-        fg(canvas, x + 18*sc, y - 98*sc, 88, false);
-        fg(canvas, x - 40*sc, y - 42*sc,  0, true);
-        fg(canvas, x + 36*sc, y - 42*sc,  0, true);
-        th(canvas, x - 50*sc, y - 28*sc, 36, 310f);
+        fg(canvas, x - 20*sc, y - 98*sc, 88, false, indexFP);
+        fg(canvas, x + 18*sc, y - 98*sc, 88, false, middleFP);
+        fg(canvas, x - 40*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 50*sc, y - 28*sc, 36, 310f,  thumbFP);
     }
 
     private void yHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 18*sc, y - 42*sc,  0, true);
-        fg(canvas, x +  6*sc, y - 42*sc,  0, true);
-        fg(canvas, x + 44*sc, y - 48*sc, 38, false); // pinky
-        th(canvas, x - 62*sc, y - 18*sc, 40, 278f);  // thumb
+        fg(canvas, x - 18*sc, y - 42*sc,  0, true,  indexFP);
+        fg(canvas, x +  6*sc, y - 42*sc,  0, true,  middleFP);
+        fg(canvas, x - 40*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 44*sc, y - 48*sc, 38, false, pinkyFP);
+        th(canvas, x - 62*sc, y - 18*sc, 40, 278f,  thumbFP);
         canvas.drawCircle(x - 58*sc, y - 6*sc, 6*sc, handP);
     }
 
     private void wave(Canvas canvas, float x, float y) {
         float off = isAnimating ? (float) Math.sin(waveAng * Math.PI / 180) * 18*sc : 0;
-        fg(canvas, x - 44*sc, y - 80*sc + off, 70, false);
-        fg(canvas, x - 20*sc, y - 94*sc + off, 84, false);
-        fg(canvas, x +  4*sc, y - 98*sc + off, 88, false);
-        fg(canvas, x + 28*sc, y - 94*sc + off, 84, false);
-        fg(canvas, x + 52*sc, y - 80*sc + off, 70, false);
-        th(canvas, x - 60*sc, y - 36*sc + off, 42, 320f);
+        fg(canvas, x - 44*sc, y - 80*sc + off, 70, false, indexFP);
+        fg(canvas, x - 20*sc, y - 94*sc + off, 84, false, middleFP);
+        fg(canvas, x +  4*sc, y - 98*sc + off, 88, false, ringFP);
+        fg(canvas, x + 28*sc, y - 94*sc + off, 84, false, pinkyFP);
+        fg(canvas, x + 52*sc, y - 80*sc + off, 70, false, pinkyFP);
+        th(canvas, x - 60*sc, y - 36*sc + off, 42, 320f,  thumbFP);
     }
 
     private void flat(Canvas canvas, float x, float y) {
-        fg(canvas, x - 40*sc, y - 76*sc, 66, false);
-        fg(canvas, x - 16*sc, y - 86*sc, 76, false);
-        fg(canvas, x +  8*sc, y - 90*sc, 80, false);
-        fg(canvas, x + 32*sc, y - 86*sc, 76, false);
-        fg(canvas, x + 56*sc, y - 76*sc, 66, false);
-        th(canvas, x - 60*sc, y - 32*sc, 40, 310f);
+        fg(canvas, x - 40*sc, y - 76*sc, 66, false, indexFP);
+        fg(canvas, x - 16*sc, y - 86*sc, 76, false, middleFP);
+        fg(canvas, x +  8*sc, y - 90*sc, 80, false, ringFP);
+        fg(canvas, x + 32*sc, y - 86*sc, 76, false, pinkyFP);
+        fg(canvas, x + 56*sc, y - 76*sc, 66, false, pinkyFP);
+        th(canvas, x - 60*sc, y - 32*sc, 40, 310f,  thumbFP);
     }
 
     private void two(Canvas canvas, float x, float y) {
-        fg(canvas, x - 16*sc, y - 94*sc, 84, false);
-        fg(canvas, x + 16*sc, y - 94*sc, 84, false);
-        fg(canvas, x - 40*sc, y - 42*sc,  0, true);
-        fg(canvas, x + 40*sc, y - 42*sc,  0, true);
-        th(canvas, x - 50*sc, y - 28*sc, 36, 320f);
+        fg(canvas, x - 16*sc, y - 94*sc, 84, false, indexFP);
+        fg(canvas, x + 16*sc, y - 94*sc, 84, false, middleFP);
+        fg(canvas, x - 40*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 40*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 50*sc, y - 28*sc, 36, 320f,  thumbFP);
     }
 
     private void help(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 58*sc, 48, false);
-        fg(canvas, x -  6*sc, y - 68*sc, 58, false);
-        fg(canvas, x + 16*sc, y - 68*sc, 58, false);
-        fg(canvas, x + 38*sc, y - 58*sc, 48, false);
+        fg(canvas, x - 28*sc, y - 58*sc, 48, false, indexFP);
+        fg(canvas, x -  6*sc, y - 68*sc, 58, false, middleFP);
+        fg(canvas, x + 16*sc, y - 68*sc, 58, false, ringFP);
+        fg(canvas, x + 38*sc, y - 58*sc, 48, false, pinkyFP);
         float hw = 11*sc, tw = hw*0.80f, tipY = y - 84*sc;
         Path tp = new Path();
         tp.moveTo(x - hw, y - 32*sc); tp.lineTo(x - tw, tipY + tw);
         tp.arcTo(new RectF(x - tw, tipY - tw, x + tw, tipY + tw), 180, 180, false);
         tp.lineTo(x + hw, y - 32*sc); tp.close();
-        canvas.drawPath(tp, handP);
+        canvas.drawPath(tp, thumbFP);
         canvas.drawOval(new RectF(x - tw*0.72f, tipY - tw*0.35f,
                                    x + tw*0.72f, tipY + tw*0.85f), nailP);
     }
 
     private void iLoveYou(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 90*sc, 80, false);  // index
-        fg(canvas, x -  4*sc, y - 46*sc,  0, true);   // middle curled
-        fg(canvas, x + 18*sc, y - 44*sc,  0, true);   // ring curled
-        fg(canvas, x + 44*sc, y - 80*sc, 70, false);  // pinky
-        th(canvas, x - 54*sc, y - 24*sc, 42, 300f);   // thumb out
+        fg(canvas, x - 28*sc, y - 90*sc, 80, false, indexFP);
+        fg(canvas, x -  4*sc, y - 46*sc,  0, true,  middleFP);
+        fg(canvas, x + 18*sc, y - 44*sc,  0, true,  ringFP);
+        fg(canvas, x + 44*sc, y - 80*sc, 70, false, pinkyFP);
+        th(canvas, x - 54*sc, y - 24*sc, 42, 300f,  thumbFP);
     }
 
     private void thumbUp(Canvas canvas, float x, float y) {
-        fg(canvas, x - 24*sc, y - 44*sc, 0, true);
-        fg(canvas, x -  4*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 16*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 34*sc, y - 38*sc, 0, true);
+        fg(canvas, x - 24*sc, y - 44*sc, 0, true, indexFP);
+        fg(canvas, x -  4*sc, y - 44*sc, 0, true, middleFP);
+        fg(canvas, x + 16*sc, y - 44*sc, 0, true, ringFP);
+        fg(canvas, x + 34*sc, y - 38*sc, 0, true, pinkyFP);
         float hw = 11*sc, tw = hw*0.80f, tipY = y - 88*sc;
         Path tp = new Path();
         tp.moveTo(x - hw, y - 32*sc); tp.lineTo(x - tw, tipY + tw);
         tp.arcTo(new RectF(x - tw, tipY - tw, x + tw, tipY + tw), 180, 180, false);
         tp.lineTo(x + hw, y - 32*sc); tp.close();
-        canvas.drawPath(tp, handP);
+        canvas.drawPath(tp, thumbFP);
         canvas.drawOval(new RectF(x - tw*0.72f, tipY - tw*0.35f,
                                    x + tw*0.72f, tipY + tw*0.85f), nailP);
     }
 
     private void thumbDown(Canvas canvas, float x, float y) {
-        fg(canvas, x - 24*sc, y - 44*sc, 0, true);
-        fg(canvas, x -  4*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 16*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 34*sc, y - 38*sc, 0, true);
+        fg(canvas, x - 24*sc, y - 44*sc, 0, true, indexFP);
+        fg(canvas, x -  4*sc, y - 44*sc, 0, true, middleFP);
+        fg(canvas, x + 16*sc, y - 44*sc, 0, true, ringFP);
+        fg(canvas, x + 34*sc, y - 38*sc, 0, true, pinkyFP);
         canvas.save();
         canvas.rotate(180f, x, y - 8*sc);
         float hw = 11*sc, tw = hw*0.80f, tipY = y - 8*sc - 60*sc;
@@ -659,197 +662,174 @@ public class ASLCharacterView extends View {
         tp.moveTo(x - hw, y - 12*sc); tp.lineTo(x - tw, tipY + tw);
         tp.arcTo(new RectF(x - tw, tipY - tw, x + tw, tipY + tw), 180, 180, false);
         tp.lineTo(x + hw, y - 12*sc); tp.close();
-        canvas.drawPath(tp, handP);
+        canvas.drawPath(tp, thumbFP);
         canvas.restore();
     }
 
-    // ── NEW LETTER HAND SHAPES (E–X) ─────────────────────────────────────────
+    // ── LETTER HAND SHAPES (E–X) ──────────────────────────────────────────────
 
-    /** E: all 4 fingers bent (hooks) with tips near thumb */
     private void eHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 40*sc, 0, true);
-        fg(canvas, x -  8*sc, y - 50*sc, 0, true);
-        fg(canvas, x + 12*sc, y - 50*sc, 0, true);
-        fg(canvas, x + 30*sc, y - 42*sc, 0, true);
-        // Thumb tucked across at low angle
-        th(canvas, x - 44*sc, y - 20*sc, 30, 10f);
+        fg(canvas, x - 28*sc, y - 40*sc, 0, true, indexFP);
+        fg(canvas, x -  8*sc, y - 50*sc, 0, true, middleFP);
+        fg(canvas, x + 12*sc, y - 50*sc, 0, true, ringFP);
+        fg(canvas, x + 30*sc, y - 42*sc, 0, true, pinkyFP);
+        th(canvas, x - 44*sc, y - 20*sc, 30, 10f, thumbFP);
     }
 
-    /** F: thumb+index touch (small O), middle+ring+pinky up */
     private void fHand(Canvas canvas, float x, float y) {
-        fg(canvas, x -  8*sc, y - 94*sc, 84, false); // middle
-        fg(canvas, x + 14*sc, y - 88*sc, 78, false); // ring
-        fg(canvas, x + 34*sc, y - 78*sc, 68, false); // pinky
-        fg(canvas, x - 28*sc, y - 48*sc,  0, true);  // index curled
-        th(canvas, x - 52*sc, y - 32*sc, 34, 345f);  // thumb toward index
+        fg(canvas, x -  8*sc, y - 94*sc, 84, false, middleFP);
+        fg(canvas, x + 14*sc, y - 88*sc, 78, false, ringFP);
+        fg(canvas, x + 34*sc, y - 78*sc, 68, false, pinkyFP);
+        fg(canvas, x - 28*sc, y - 48*sc,  0, true,  indexFP);
+        th(canvas, x - 52*sc, y - 32*sc, 34, 345f,  thumbFP);
     }
 
-    /** G: index + thumb point sideways (horizontal) */
     private void gHand(Canvas canvas, float x, float y) {
-        fg(canvas, x -  4*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 16*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 34*sc, y - 38*sc, 0, true);
-        // Index pointing right via canvas rotate
+        fg(canvas, x -  4*sc, y - 44*sc, 0, true, middleFP);
+        fg(canvas, x + 16*sc, y - 44*sc, 0, true, ringFP);
+        fg(canvas, x + 34*sc, y - 38*sc, 0, true, pinkyFP);
         canvas.save();
         canvas.rotate(-80f, x - 22*sc, y - 50*sc);
-        fg(canvas, x - 22*sc, y - 50*sc, 72, false);
+        fg(canvas, x - 22*sc, y - 50*sc, 72, false, indexFP);
         canvas.restore();
-        th(canvas, x - 48*sc, y - 18*sc, 38, 265f);
+        th(canvas, x - 48*sc, y - 18*sc, 38, 265f, thumbFP);
     }
 
-    /** H: index + middle pointing sideways (horizontal) */
     private void hHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 40*sc, y - 38*sc, 0, true); // ring curled
-        fg(canvas, x + 28*sc, y - 38*sc, 0, true); // pinky curled
+        fg(canvas, x - 40*sc, y - 38*sc, 0, true, ringFP);
+        fg(canvas, x + 28*sc, y - 38*sc, 0, true, pinkyFP);
         canvas.save();
         canvas.rotate(-80f, x - 14*sc, y - 50*sc);
-        fg(canvas, x - 14*sc, y - 50*sc, 72, false); // index
-        fg(canvas, x +  8*sc, y - 52*sc, 72, false); // middle
+        fg(canvas, x - 14*sc, y - 50*sc, 72, false, indexFP);
+        fg(canvas, x +  8*sc, y - 52*sc, 72, false, middleFP);
         canvas.restore();
-        th(canvas, x - 50*sc, y - 20*sc, 30, 270f);
+        th(canvas, x - 50*sc, y - 20*sc, 30, 270f, thumbFP);
     }
 
-    /** I: only pinky up */
     private void iHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 44*sc, 0, true);
-        fg(canvas, x -  8*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 12*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 34*sc, y - 80*sc, 70, false); // pinky up
-        th(canvas, x - 44*sc, y - 22*sc, 32, 310f);
+        fg(canvas, x - 28*sc, y - 44*sc, 0, true,  indexFP);
+        fg(canvas, x -  8*sc, y - 44*sc, 0, true,  middleFP);
+        fg(canvas, x + 12*sc, y - 44*sc, 0, true,  ringFP);
+        fg(canvas, x + 34*sc, y - 80*sc, 70, false, pinkyFP);
+        th(canvas, x - 44*sc, y - 22*sc, 32, 310f,  thumbFP);
     }
 
-    /** K: index + middle up, thumb points between them */
     private void kHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 20*sc, y - 96*sc, 86, false); // index up
-        fg(canvas, x + 10*sc, y - 88*sc, 78, false); // middle up (angled)
-        fg(canvas, x - 38*sc, y - 42*sc,  0, true);  // ring curled
-        fg(canvas, x + 36*sc, y - 40*sc,  0, true);  // pinky curled
-        th(canvas, x - 46*sc, y - 50*sc, 42, 295f);  // thumb up between
+        fg(canvas, x - 20*sc, y - 96*sc, 86, false, indexFP);
+        fg(canvas, x + 10*sc, y - 88*sc, 78, false, middleFP);
+        fg(canvas, x - 38*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 40*sc,  0, true,  pinkyFP);
+        th(canvas, x - 46*sc, y - 50*sc, 42, 295f,  thumbFP);
     }
 
-    /** M: three fingers folded down over thumb */
     private void mHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 40*sc, 0, true);
-        fg(canvas, x -  8*sc, y - 48*sc, 0, true);
-        fg(canvas, x + 12*sc, y - 48*sc, 0, true);
-        fg(canvas, x + 32*sc, y - 38*sc, 0, true); // pinky also curled
-        th(canvas, x - 42*sc, y - 16*sc, 28, 20f);  // thumb tucked under
+        fg(canvas, x - 28*sc, y - 40*sc, 0, true, indexFP);
+        fg(canvas, x -  8*sc, y - 48*sc, 0, true, middleFP);
+        fg(canvas, x + 12*sc, y - 48*sc, 0, true, ringFP);
+        fg(canvas, x + 32*sc, y - 38*sc, 0, true, pinkyFP);
+        th(canvas, x - 42*sc, y - 16*sc, 28, 20f, thumbFP);
     }
 
-    /** N: two fingers folded down over thumb */
     private void nHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 24*sc, y - 40*sc, 0, true); // index
-        fg(canvas, x -  2*sc, y - 48*sc, 0, true); // middle
-        fg(canvas, x + 18*sc, y - 42*sc, 0, true); // ring
-        fg(canvas, x + 36*sc, y - 38*sc, 0, true); // pinky
-        th(canvas, x - 40*sc, y - 16*sc, 28, 20f);  // thumb under index+middle
+        fg(canvas, x - 24*sc, y - 40*sc, 0, true, indexFP);
+        fg(canvas, x -  2*sc, y - 48*sc, 0, true, middleFP);
+        fg(canvas, x + 18*sc, y - 42*sc, 0, true, ringFP);
+        fg(canvas, x + 36*sc, y - 38*sc, 0, true, pinkyFP);
+        th(canvas, x - 40*sc, y - 16*sc, 28, 20f, thumbFP);
     }
 
-    /** O: all fingers curve to form O with thumb */
     private void oHand(Canvas canvas, float x, float y) {
         canvas.drawArc(new RectF(x - 68*sc, y - 68*sc, x + 22*sc, y + 10*sc), 20, 320, false, oArcP);
         canvas.drawCircle(x - 46*sc, y - 54*sc, 11*sc, handP);
         canvas.drawCircle(x + 8*sc,  y - 58*sc, 11*sc, handP);
     }
 
-    /** P: like K but angled downward */
     private void pHand(Canvas canvas, float x, float y) {
         canvas.save();
         canvas.rotate(30f, x, y - 40*sc);
-        fg(canvas, x - 20*sc, y - 90*sc, 80, false);
-        fg(canvas, x + 10*sc, y - 82*sc, 72, false);
-        fg(canvas, x - 38*sc, y - 38*sc,  0, true);
-        fg(canvas, x + 36*sc, y - 36*sc,  0, true);
-        th(canvas, x - 48*sc, y - 46*sc, 40, 300f);
+        fg(canvas, x - 20*sc, y - 90*sc, 80, false, indexFP);
+        fg(canvas, x + 10*sc, y - 82*sc, 72, false, middleFP);
+        fg(canvas, x - 38*sc, y - 38*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 36*sc,  0, true,  pinkyFP);
+        th(canvas, x - 48*sc, y - 46*sc, 40, 300f,  thumbFP);
         canvas.restore();
     }
 
-    /** Q: like G but pointing downward */
     private void qHand(Canvas canvas, float x, float y) {
-        fg(canvas, x -  4*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 16*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 34*sc, y - 38*sc, 0, true);
+        fg(canvas, x -  4*sc, y - 44*sc, 0, true, middleFP);
+        fg(canvas, x + 16*sc, y - 44*sc, 0, true, ringFP);
+        fg(canvas, x + 34*sc, y - 38*sc, 0, true, pinkyFP);
         canvas.save();
         canvas.rotate(100f, x - 22*sc, y - 50*sc);
-        fg(canvas, x - 22*sc, y - 50*sc, 72, false);
+        fg(canvas, x - 22*sc, y - 50*sc, 72, false, indexFP);
         canvas.restore();
-        th(canvas, x - 44*sc, y - 14*sc, 38, 85f);
+        th(canvas, x - 44*sc, y - 14*sc, 38, 85f, thumbFP);
     }
 
-    /** S: closed fist, thumb wraps over fingers */
+    private void rHand(Canvas canvas, float x, float y) {
+        fg(canvas, x - 4*sc,  y - 96*sc, 86, false, middleFP);
+        fg(canvas, x - 38*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 50*sc, y - 26*sc, 34, 320f,  thumbFP);
+        canvas.save();
+        canvas.rotate(12f, x + 14*sc, y);
+        fg(canvas, x + 14*sc, y - 96*sc, 86, false, indexFP);
+        canvas.restore();
+    }
+
     private void sHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
-        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
-        th(canvas, x - 44*sc, y - 28*sc, 38, 355f); // thumb over fingers
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true, indexFP);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true, middleFP);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true, ringFP);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true, pinkyFP);
+        th(canvas, x - 44*sc, y - 28*sc, 38, 355f, thumbFP);
     }
 
-    /** T: thumb pokes between index and middle fingers */
     private void tHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 48*sc, 0, true);
-        fg(canvas, x -  9*sc, y - 57*sc, 0, true);
-        fg(canvas, x + 10*sc, y - 57*sc, 0, true);
-        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
-        // Thumb points up between index and middle
-        th(canvas, x - 38*sc, y - 36*sc, 36, 315f);
+        fg(canvas, x - 28*sc, y - 48*sc, 0, true, indexFP);
+        fg(canvas, x -  9*sc, y - 57*sc, 0, true, middleFP);
+        fg(canvas, x + 10*sc, y - 57*sc, 0, true, ringFP);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true, pinkyFP);
+        th(canvas, x - 38*sc, y - 36*sc, 36, 315f, thumbFP);
     }
 
-    /** U: index + middle straight up and close together */
     private void uHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 10*sc, y - 96*sc, 86, false); // index
-        fg(canvas, x + 12*sc, y - 96*sc, 86, false); // middle (close to index)
-        fg(canvas, x - 38*sc, y - 42*sc,  0, true);  // ring curled
-        fg(canvas, x + 36*sc, y - 42*sc,  0, true);  // pinky curled
-        th(canvas, x - 50*sc, y - 26*sc, 34, 320f);
+        fg(canvas, x - 10*sc, y - 96*sc, 86, false, indexFP);
+        fg(canvas, x + 12*sc, y - 96*sc, 86, false, middleFP);
+        fg(canvas, x - 38*sc, y - 42*sc,  0, true,  ringFP);
+        fg(canvas, x + 36*sc, y - 42*sc,  0, true,  pinkyFP);
+        th(canvas, x - 50*sc, y - 26*sc, 34, 320f,  thumbFP);
     }
 
-    /** W: index + middle + ring up */
     private void wHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 88*sc, 78, false); // index
-        fg(canvas, x -  4*sc, y - 98*sc, 88, false); // middle
-        fg(canvas, x + 20*sc, y - 90*sc, 80, false); // ring
-        fg(canvas, x + 42*sc, y - 44*sc,  0, true);  // pinky curled
-        th(canvas, x - 48*sc, y - 38*sc, 34, 315f);
+        fg(canvas, x - 28*sc, y - 88*sc, 78, false, indexFP);
+        fg(canvas, x -  4*sc, y - 98*sc, 88, false, middleFP);
+        fg(canvas, x + 20*sc, y - 90*sc, 80, false, ringFP);
+        fg(canvas, x + 42*sc, y - 44*sc,  0, true,  pinkyFP);
+        th(canvas, x - 48*sc, y - 38*sc, 34, 315f,  thumbFP);
     }
 
-    /** X: index hooked/bent like a hook */
     private void xHand(Canvas canvas, float x, float y) {
-        fg(canvas, x -  4*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 16*sc, y - 44*sc, 0, true);
-        fg(canvas, x + 36*sc, y - 40*sc, 0, true);
-        // Hooked index — bent at knuckle pointing forward
+        fg(canvas, x -  4*sc, y - 44*sc, 0, true, middleFP);
+        fg(canvas, x + 16*sc, y - 44*sc, 0, true, ringFP);
+        fg(canvas, x + 36*sc, y - 40*sc, 0, true, pinkyFP);
         float baseY = y - 58*sc;
         Path hook = new Path();
         hook.moveTo(x - 28*sc, y);
         hook.lineTo(x - 28*sc, baseY);
         hook.arcTo(new RectF(x - 40*sc, baseY - 22*sc, x - 16*sc, baseY + 2*sc), 90, -150, false);
         canvas.drawPath(hook, xHookP);
-        th(canvas, x - 50*sc, y - 22*sc, 32, 315f);
+        th(canvas, x - 50*sc, y - 22*sc, 32, 315f, thumbFP);
     }
 
     // ── MOTION-VARIANT HAND SHAPES ────────────────────────────────────────────
 
-    /** R: index crosses over middle — draw middle first (behind), then rotate index 12° over it */
-    private void rHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 4*sc,  y - 96*sc, 86, false); // middle (behind)
-        fg(canvas, x - 38*sc, y - 42*sc,  0, true);  // ring curled
-        fg(canvas, x + 36*sc, y - 42*sc,  0, true);  // pinky curled
-        th(canvas, x - 50*sc, y - 26*sc, 34, 320f);
-        canvas.save();
-        canvas.rotate(12f, x + 14*sc, y);             // index rotated forward to cross middle
-        fg(canvas, x + 14*sc, y - 96*sc, 86, false);
-        canvas.restore();
-    }
-
-    /** J: I-hand (pinky up) + gold J-curve showing the wrist motion */
     private void jHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 44*sc,  0, true);
-        fg(canvas, x -  8*sc, y - 44*sc,  0, true);
-        fg(canvas, x + 12*sc, y - 44*sc,  0, true);
-        fg(canvas, x + 34*sc, y - 80*sc, 70, false);  // pinky up
-        th(canvas, x - 44*sc, y - 22*sc, 32, 310f);
-        // J-curve from pinky tip: down then hooks left
+        fg(canvas, x - 28*sc, y - 44*sc,  0, true,  indexFP);
+        fg(canvas, x -  8*sc, y - 44*sc,  0, true,  middleFP);
+        fg(canvas, x + 12*sc, y - 44*sc,  0, true,  ringFP);
+        fg(canvas, x + 34*sc, y - 80*sc, 70, false, pinkyFP);
+        th(canvas, x - 44*sc, y - 22*sc, 32, 310f,  thumbFP);
         Path jp = new Path();
         jp.moveTo(x + 46*sc, y - 80*sc);
         jp.cubicTo(x + 62*sc, y - 40*sc, x + 62*sc, y - 12*sc, x + 36*sc, y - 4*sc);
@@ -858,65 +838,55 @@ public class ASLCharacterView extends View {
         canvas.drawLine(x + 36*sc, y - 4*sc,  x + 32*sc, y + 8*sc,  motionP);
     }
 
-    /** Z: D-hand (index pointing) + gold Z-path traced in the air */
     private void zHand(Canvas canvas, float x, float y) {
-        fg(canvas, x,         y - 105*sc, 95, false);
-        fg(canvas, x - 22*sc, y - 48*sc,   0, true);
-        fg(canvas, x + 18*sc, y - 48*sc,   0, true);
-        fg(canvas, x + 38*sc, y - 42*sc,   0, true);
-        th(canvas, x - 35*sc, y - 24*sc,  34, 330f);
-        // Z-shape drawn above the pointing finger
+        fg(canvas, x,         y - 105*sc, 95, false, indexFP);
+        fg(canvas, x - 22*sc, y - 48*sc,   0, true,  middleFP);
+        fg(canvas, x + 18*sc, y - 48*sc,   0, true,  ringFP);
+        fg(canvas, x + 38*sc, y - 42*sc,   0, true,  pinkyFP);
+        th(canvas, x - 35*sc, y - 24*sc,  34, 330f,  thumbFP);
         float zy  = y - 122*sc;
         float zL  = x - 30*sc, zR = x + 30*sc;
-        canvas.drawLine(zL, zy,         zR, zy,         motionP);  // top stroke →
-        canvas.drawLine(zR, zy,         zL, zy + 28*sc, motionP);  // diagonal ↙
-        canvas.drawLine(zL, zy + 28*sc, zR, zy + 28*sc, motionP);  // bottom stroke →
-        canvas.drawLine(zR, zy + 28*sc, zR - 10*sc, zy + 16*sc,   motionP); // arrow tip
+        canvas.drawLine(zL, zy,         zR, zy,         motionP);
+        canvas.drawLine(zR, zy,         zL, zy + 28*sc, motionP);
+        canvas.drawLine(zL, zy + 28*sc, zR, zy + 28*sc, motionP);
+        canvas.drawLine(zR, zy + 28*sc, zR - 10*sc, zy + 16*sc, motionP);
     }
 
-    /** YES: A-fist + up/down nod arrows showing the wrist-nod motion */
     private void yesHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
-        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
-        th(canvas, x - 40*sc, y - 18*sc, 34, 310f);
-        // Double-headed nod arrow to the right of fist
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true, indexFP);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true, middleFP);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true, ringFP);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true, pinkyFP);
+        th(canvas, x - 40*sc, y - 18*sc, 34, 310f, thumbFP);
         float ax = x + 58*sc, aT = y - 58*sc, aB = y - 18*sc;
         canvas.drawLine(ax, aT + 10*sc, ax, aB - 10*sc, motionP);
-        canvas.drawLine(ax - 8*sc, aT + 20*sc, ax, aT + 10*sc, motionP); // up arrowhead
+        canvas.drawLine(ax - 8*sc, aT + 20*sc, ax, aT + 10*sc, motionP);
         canvas.drawLine(ax + 8*sc, aT + 20*sc, ax, aT + 10*sc, motionP);
-        canvas.drawLine(ax - 8*sc, aB - 20*sc, ax, aB - 10*sc, motionP); // down arrowhead
+        canvas.drawLine(ax - 8*sc, aB - 20*sc, ax, aB - 10*sc, motionP);
         canvas.drawLine(ax + 8*sc, aB - 20*sc, ax, aB - 10*sc, motionP);
     }
 
-    /** SORRY: A-fist + circular rubbing motion indicator on chest */
     private void sorryHand(Canvas canvas, float x, float y) {
-        fg(canvas, x - 28*sc, y - 46*sc, 0, true);
-        fg(canvas, x -  9*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 10*sc, y - 55*sc, 0, true);
-        fg(canvas, x + 28*sc, y - 46*sc, 0, true);
-        th(canvas, x - 40*sc, y - 18*sc, 34, 310f);
-        // Clockwise circle around the fist center
+        fg(canvas, x - 28*sc, y - 46*sc, 0, true, indexFP);
+        fg(canvas, x -  9*sc, y - 55*sc, 0, true, middleFP);
+        fg(canvas, x + 10*sc, y - 55*sc, 0, true, ringFP);
+        fg(canvas, x + 28*sc, y - 46*sc, 0, true, pinkyFP);
+        th(canvas, x - 40*sc, y - 18*sc, 34, 310f, thumbFP);
         float cr = 40*sc, cy2 = y - 40*sc;
         canvas.drawArc(new RectF(x - cr, cy2 - cr, x + cr, cy2 + cr), -40, 300, false, motionP);
-        // Arrow at end of arc
         float ex = x + cr * 0.77f, ey = cy2 - cr * 0.64f;
         canvas.drawLine(ex, ey, ex - 12*sc, ey - 4*sc, motionP);
         canvas.drawLine(ex, ey, ex - 4*sc,  ey + 12*sc, motionP);
     }
 
-    /** THANK YOU: flat open hand + forward-motion arrow from chin */
     private void thankYouHand(Canvas canvas, float x, float y) {
         flat(canvas, x, y);
-        // Forward arrow above hand
         float ay = y - 104*sc;
         canvas.drawLine(x - 28*sc, ay, x + 24*sc, ay, motionP);
         canvas.drawLine(x + 24*sc, ay, x + 14*sc, ay - 10*sc, motionP);
         canvas.drawLine(x + 24*sc, ay, x + 14*sc, ay + 10*sc, motionP);
     }
 
-    /** PLEASE: flat hand + small clockwise circle (rubbing chest) */
     private void pleaseHand(Canvas canvas, float x, float y) {
         flat(canvas, x, y);
         float cr = 34*sc, cy2 = y - 68*sc;
@@ -930,7 +900,6 @@ public class ASLCharacterView extends View {
 
     private void drawSign(Canvas canvas, float x, float y) {
         switch (currentSign) {
-            // Word signs
             case "HELLO": case "GOODBYE": case "WELCOME": wave(canvas, x, y);          break;
             case "THANK YOU": thankYouHand(canvas, x, y); break;
             case "PLEASE":    pleaseHand(canvas, x, y);   break;
@@ -942,7 +911,6 @@ public class ASLCharacterView extends View {
             case "GOOD":                                   thumbUp(canvas, x, y);       break;
             case "BAD":                                    thumbDown(canvas, x, y);     break;
             case "OPEN":                                   openHand(canvas, x, y);      break;
-            // Letters A–Z (every letter has its own distinct shape)
             case "A":  fist(canvas, x, y);    break;
             case "B":  openHand(canvas, x, y);break;
             case "C":  cHand(canvas, x, y);   break;
@@ -952,7 +920,7 @@ public class ASLCharacterView extends View {
             case "G":  gHand(canvas, x, y);   break;
             case "H":  hHand(canvas, x, y);   break;
             case "I":  iHand(canvas, x, y);   break;
-            case "J":  jHand(canvas, x, y);   break; // distinct: I + J-curve arc
+            case "J":  jHand(canvas, x, y);   break;
             case "K":  kHand(canvas, x, y);   break;
             case "L":  lHand(canvas, x, y);   break;
             case "M":  mHand(canvas, x, y);   break;
@@ -960,7 +928,7 @@ public class ASLCharacterView extends View {
             case "O":  oHand(canvas, x, y);   break;
             case "P":  pHand(canvas, x, y);   break;
             case "Q":  qHand(canvas, x, y);   break;
-            case "R":  rHand(canvas, x, y);   break; // distinct: V with crossed fingers
+            case "R":  rHand(canvas, x, y);   break;
             case "S":  sHand(canvas, x, y);   break;
             case "T":  tHand(canvas, x, y);   break;
             case "U":  uHand(canvas, x, y);   break;
@@ -968,7 +936,7 @@ public class ASLCharacterView extends View {
             case "W":  wHand(canvas, x, y);   break;
             case "X":  xHand(canvas, x, y);   break;
             case "Y":  yHand(canvas, x, y);   break;
-            case "Z":  zHand(canvas, x, y);   break; // distinct: D + Z-path arc
+            case "Z":  zHand(canvas, x, y);   break;
             default:   openHand(canvas, x, y);break;
         }
     }
@@ -979,7 +947,6 @@ public class ASLCharacterView extends View {
         String txt = label();
         if (txt.isEmpty()) return;
         labelP.setTextSize(30f * Math.min(sc, 1.6f));
-        // Place label just below the signing hand so it stays close to the action
         float labelY = Math.min(rHaYDraw + 100*sc, getHeight() - 20f);
         canvas.drawText(txt, cx, labelY, labelP);
     }
@@ -1029,19 +996,16 @@ public class ASLCharacterView extends View {
         signChangeAnimEnabled = enabled;
     }
 
-    /** Start waving animation (for HELLO/GOODBYE/WELCOME type signs). */
     public void startWave() {
         isAnimating = true;
         waveAnim.start();
         startIdle();
     }
 
-    /** Start idle head-bob only (no hand wave). Use for static letter/sign display. */
     public void startIdle() {
         if (!idleAnim.isRunning()) idleAnim.start();
     }
 
-    /** Stop wave animation; leave idle running. */
     public void stopWave() {
         isAnimating = false;
         waveAnim.cancel();
@@ -1049,7 +1013,6 @@ public class ASLCharacterView extends View {
         invalidate();
     }
 
-    /** Stop all animations. */
     public void stopAll() {
         isAnimating = false;
         waveAnim.cancel();
